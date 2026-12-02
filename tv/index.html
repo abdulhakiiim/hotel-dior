@@ -40,7 +40,7 @@ header{position:fixed;top:0;left:0;right:0;height:7.2rem;display:flex;align-item
 main{position:fixed;top:7.2rem;left:0;bottom:6.4rem;width:54%;padding:1.4rem 2rem 0 3.2rem;z-index:1;background:var(--paper)}
 section{display:none;height:100%}
 section.on{display:block;animation:fade .45s ease}
-@keyframes fade{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 .room{font-size:1.2rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ocean);font-weight:700}
 h1{font:700 5.2rem/0.95 "Cormorant Garamond",serif;color:var(--terre);margin:.6rem 0 1rem}
 h1 em{font-style:italic;font-weight:600;color:var(--ink)}
@@ -75,11 +75,15 @@ p.lead{font-size:1.6rem;line-height:1.45;margin:0 0 1.4rem;max-width:46rem;color
 .qr .pass{font-size:2rem;font-weight:700;color:var(--ink);letter-spacing:.04em;margin:.3rem 0}
 
 nav{position:fixed;left:0;right:0;bottom:0;height:6.4rem;background:#fff;border-top:2px solid var(--line);display:flex;align-items:center;gap:.5rem;padding:0 2.4rem;z-index:3}
-.nav{all:unset;font-size:1.4rem;font-weight:700;color:var(--ink);padding:.7rem 1.3rem;border-radius:999px;border:.2rem solid transparent;cursor:pointer;white-space:nowrap}
+.nav{all:unset;font-size:1.5rem;font-weight:700;color:var(--ink);padding:1rem 1.5rem;border-radius:999px;border:.2rem solid transparent;cursor:pointer;white-space:nowrap}
 .nav.on{background:var(--terre);color:#fff}
 .nav:focus{outline:none;border-color:var(--sun);background:#fff0e3;color:var(--ink)}
 .nav.on:focus{background:var(--terre);color:#fff;box-shadow:0 0 0 .28rem rgba(217,83,0,.5)}
-.nav.lg{font-size:1.2rem;padding:.6rem .9rem}
+.nav.lg{font-size:1.3rem;padding:.9rem 1rem}
+.nav:hover{background:#fff0e3;border-color:var(--sun)}
+.nav.on:hover{background:var(--terre)}
+/* Barre de défilement automatique */
+#auto{position:fixed;left:0;bottom:6.4rem;height:.25rem;background:var(--sun);width:0;z-index:4;opacity:.8}
 .nav.lg.cur{text-decoration:underline;text-underline-offset:.3rem}
 .sep{width:1px;height:2.6rem;background:var(--line);margin:0 .4rem}
 .navright{margin-left:auto;font-size:1.1rem;color:var(--muted);font-weight:600;text-align:right;line-height:1.35}
@@ -171,6 +175,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
 
 <div id="tvCode" style="position:fixed;left:3.2rem;bottom:7rem;font-size:1rem;color:var(--muted);font-weight:600;z-index:2"></div>
 
+<div id="auto"></div>
 <nav id="nav">
   <button class="nav on" data-s="home"><span data-l="fr">Accueil</span><span data-l="en">Welcome</span><span data-l="de">Willkommen</span></button>
   <button class="nav" data-s="resto">Restaurant & bar</button>
@@ -297,13 +302,38 @@ function focusNav(i){ idx = (i + navs.length) % navs.length; navs[idx].focus(); 
 navs.forEach(function(n, i){
   n.addEventListener("click", function(){ idx = i; open(n.dataset.s); });
   n.addEventListener("focus", function(){ idx = i; if (n.dataset.s.indexOf("lang:") !== 0) open(n.dataset.s); });
+  /* Navigateurs LG et Samsung : la télécommande devient un curseur. Il suffit de passer dessus. */
+  var hov;
+  n.addEventListener("mouseenter", function(){
+    if (n.dataset.s.indexOf("lang:") === 0) return;
+    hov = setTimeout(function(){ idx = i; open(n.dataset.s); }, 250);
+  });
+  n.addEventListener("mouseleave", function(){ clearTimeout(hov); });
 });
+
+/* Défilement automatique des rubriques quand personne ne touche la télécommande */
+var ORDER = ["home", "resto", "services", "trips", "info"];
+var STEP = 12000, PAUSE = 45000, lastTouch = Date.now(), cur = "home", autoT = 0;
+function touched(){ lastTouch = Date.now(); autoT = 0; $("auto").style.width = "0"; }
+setInterval(function(){
+  var cur = (document.querySelector("section.on") || {}).id || "home";
+  if (Date.now() - lastTouch < PAUSE){ $("auto").style.width = "0"; return; }
+  autoT += 500;
+  $("auto").style.width = (100 * autoT / STEP) + "%";
+  if (autoT >= STEP){
+    autoT = 0;
+    var next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+    open(next);
+    navs.forEach(function(n, j){ if (n.dataset.s === next) idx = j; });
+  }
+}, 500);
+["mousemove", "click", "wheel", "touchstart"].forEach(function(ev){ document.addEventListener(ev, touched, { passive: true }); });
 document.addEventListener("keydown", function(e){
   var k = e.key || e.keyCode;
   if (k === "ArrowRight" || k === 39 || k === "ArrowDown" || k === 40){ focusNav(idx + 1); e.preventDefault(); }
   else if (k === "ArrowLeft" || k === 37 || k === "ArrowUp" || k === 38){ focusNav(idx - 1); e.preventDefault(); }
   else if (k === "Enter" || k === 13){ open(navs[idx].dataset.s); e.preventDefault(); }
-  resetIdle();
+  resetIdle(); touched();
 });
 var idle;
 function resetIdle(){ clearTimeout(idle); idle = setTimeout(function(){ focusNav(0); open("home"); }, 180000); }
