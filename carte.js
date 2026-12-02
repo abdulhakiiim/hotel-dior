@@ -23,6 +23,8 @@ CARTE.parseCsv = function (t) {
     head.forEach(function (h, i) { o[h] = (r[i] || "").trim(); });
     o.prixNum = parseInt(String(o.prix || "").replace(/[^0-9]/g, ""), 10) || 0;
     o.dispo = !/^non/i.test(o.disponible || "");
+    o.accomp = /accompagnement/i.test(o.categorie);          // au choix avec les plats, sans prix
+    o.besoinAccomp = /^plats?\b|plat du jour|plat principal/i.test(o.categorie);
     return o;
   }).filter(function (o) { return o.plat; });
 };

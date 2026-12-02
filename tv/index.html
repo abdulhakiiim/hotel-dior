@@ -56,9 +56,12 @@ p.lead{font-size:1.6rem;line-height:1.45;margin:0 0 1.4rem;max-width:46rem;color
 .menu{columns:2;column-gap:2.4rem;max-width:48rem}
 .cat{break-inside:avoid;margin-bottom:1rem}
 .cat h3{font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ocean);margin:0 0 .3rem}
-.dish{display:flex;justify-content:space-between;gap:1rem;font-size:1.35rem;font-weight:600;padding:.3rem 0;border-bottom:1px dotted var(--line)}
+.dish{display:flex;justify-content:space-between;gap:1rem;font-size:1.25rem;line-height:1.3;font-weight:600;padding:.28rem 0;border-bottom:1px dotted var(--line)}
 .dish.off{color:#8c7d72;text-decoration:line-through;font-weight:400}
 .dish i{font-style:normal;color:var(--terre);font-weight:700;white-space:nowrap}
+#resto h2{font-size:3.2rem;margin:.2rem 0 .8rem}
+.cat h3{margin-bottom:.15rem}
+.side{font-size:1.25rem;font-weight:600;color:var(--ink);padding:.3rem 0}
 .today{background:#fff;border-left:.4rem solid var(--sun);border-radius:.6rem;padding:.8rem 1.2rem;margin-bottom:1.2rem;max-width:48rem;box-shadow:0 .2rem 1rem rgba(31,20,14,.12)}
 .today small{display:block;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sun);font-weight:700}
 .today b{font:700 2.1rem "Cormorant Garamond",serif}
@@ -112,7 +115,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
 
   <!-- Restaurant -->
   <section id="resto" data-photo="https://www.hotel-dior-senegal.com/local/cache-gd2/dc/60b016b84a5a8074edf07e8d2fd192.jpg">
-    <div class="room" data-l="fr">Cuisine du marché</div><div class="room" data-l="en">Market cuisine</div><div class="room" data-l="de">Marktküche</div>
+    <div class="room" data-l="fr">Menu de la semaine</div><div class="room" data-l="en">This week's menu</div><div class="room" data-l="de">Menü der Woche</div>
     <h2>Restaurant & bar</h2>
     <div class="today" id="today"></div>
     <div class="menu" id="menu"></div>
@@ -223,6 +226,9 @@ function renderMenu(){
   var cats = [], by = {};
   MENU.forEach(function(d){ if (/jour/i.test(d.categorie)) return; if (!by[d.categorie]){ by[d.categorie] = []; cats.push(d.categorie); } by[d.categorie].push(d); });
   $("menu").innerHTML = cats.map(function(c){
+    if (by[c][0].accomp) return '<div class="cat"><h3>' + H(CARTE.tr(by[c][0], "categorie", lang)) + '</h3><div class="side">' +
+      by[c].filter(function(d){ return d.dispo; }).map(function(d){ return H(CARTE.tr(d, "plat", lang)); }).join(" · ") +
+      " <span style=\"color:var(--muted)\">(" + T("au choix", "your choice", "nach Wahl") + ")</span></div></div>";
     return '<div class="cat"><h3>' + H(CARTE.tr(by[c][0], "categorie", lang)) + "</h3>" + by[c].map(function(d){
       return '<div class="dish' + (d.dispo ? "" : " off") + '"><span>' + H(CARTE.tr(d, "plat", lang)) + "</span><i>" + CARTE.fmt(d.prixNum) + "</i></div>";
     }).join("") + "</div>";

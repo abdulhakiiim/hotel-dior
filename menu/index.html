@@ -35,6 +35,10 @@ h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--terre);margi
 .dish.off{opacity:.6}
 .dish.off .n b{text-decoration:line-through}
 .dish.off em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600}
+.sides{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px;font-weight:600}
+.sides span{color:var(--muted);font-weight:400}
+.line select{display:block;margin-top:6px;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;background:#fff;color:var(--ink)}
+.line select.miss{border-color:#b3261e}
 .qty{display:flex;align-items:center;gap:8px;flex:none}
 .qty button{width:38px;height:38px;border-radius:50%;border:2px solid var(--terre);background:#fff;color:var(--terre);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
 .qty button.add{background:var(--terre);color:#fff}
@@ -70,7 +74,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
     <h1>Restaurant & bar</h1>
     <div class="langs"><button data-g="fr">FR</button><button data-g="en">EN</button><button data-g="de">DE</button></div>
   </div>
-  <p>Hôtel Dior · Saint-Louis <span id="roomTag"></span></p>
+  <p><span data-l="fr">Menu de la semaine</span><span data-l="en">This week's menu</span><span data-l="de">Menü der Woche</span> · Hôtel Dior <span id="roomTag"></span></p>
 </header>
 <nav class="cats" id="cats"></nav>
 <div class="wrap">
@@ -107,7 +111,7 @@ var lang = /^(en|de)$/.test(q.get("lang")) ? q.get("lang") : ((navigator.languag
 var room = q.get("ch") || q.get("room") || "";
 var table = q.get("table") || "";
 var where = table ? "table" : "room";
-var MENU = [], cart = {};
+var MENU = [], cart = {}, side = {};
 var T = function (fr, en, de) { return lang === "en" ? en : lang === "de" ? de : fr; };
 function $(id){ return document.getElementById(id); }
 var H = CARTE.html;
@@ -126,6 +130,11 @@ function render(){
   if (today) out += '<div class="today"><small>' + H(CARTE.tr(today, "categorie", lang)) + "</small><b>" + H(CARTE.tr(today, "plat", lang)) + "</b></div>";
   cats.forEach(function(c, i){
     out += '<h2 id="c' + i + '">' + H(CARTE.tr(by[c][0], "categorie", lang)) + "</h2>";
+    if (by[c][0].accomp){
+      out += '<div class="sides">' + by[c].filter(function(d){ return d.dispo; }).map(function(d){ return H(CARTE.tr(d, "plat", lang)); }).join(" · ") +
+        "<br><span>" + T("Au choix avec chaque plat, sans supplément.", "One with each main course, no extra charge.", "Eine Beilage nach Wahl zu jedem Hauptgericht, ohne Aufpreis.") + "</span></div>";
+      return;
+    }
     by[c].forEach(function(d){
       var n = cart[d.id] || 0;
       out += '<div class="dish' + (d.dispo ? "" : " off") + '"><div class="n"><b>' + H(CARTE.tr(d, "plat", lang)) + "</b><span>" + CARTE.fmt(d.prixNum) + "</span>" +
@@ -144,7 +153,15 @@ function renderCart(){
   $("bar").classList.toggle("show", count > 0);
   $("barCount").textContent = T("Voir ma commande", "View my order", "Bestellung ansehen") + " (" + count + ")";
   $("barTotal").textContent = CARTE.fmt(tot);
-  $("lines").innerHTML = its.map(function(d){ return '<div class="line"><span>' + cart[d.id] + " × " + H(CARTE.tr(d, "plat", lang)) + "</span><b>" + CARTE.fmt(d.prixNum * cart[d.id]) + "</b></div>"; }).join("");
+  var sides = MENU.filter(function(d){ return d.accomp && d.dispo; });
+  $("lines").innerHTML = its.map(function(d){
+    var sel = "";
+    if (d.besoinAccomp && sides.length){
+      sel = '<select data-side="' + d.id + '"><option value="">' + T("Accompagnement…", "Side dish…", "Beilage…") + "</option>" +
+        sides.map(function(x){ return '<option value="' + x.id + '"' + (String(side[d.id]) === String(x.id) ? " selected" : "") + ">" + H(CARTE.tr(x, "plat", lang)) + "</option>"; }).join("") + "</select>";
+    }
+    return '<div class="line"><span>' + cart[d.id] + " × " + H(CARTE.tr(d, "plat", lang)) + sel + "</span><b>" + CARTE.fmt(d.prixNum * cart[d.id]) + "</b></div>";
+  }).join("");
   $("total").textContent = CARTE.fmt(tot);
   [].forEach.call(document.querySelectorAll(".seg button"), function(b){ b.classList.toggle("on", b.dataset.where === where); });
   $("numLbl").textContent = where === "room" ? T("Numéro de chambre", "Room number", "Zimmernummer") : T("Numéro de table", "Table number", "Tischnummer");
@@ -162,13 +179,21 @@ $("openCart").onclick = function(){ $("num").value = where === "room" ? room : t
 $("closeCart").onclick = function(){ $("sheet").classList.remove("show"); };
 $("sheet").addEventListener("click", function(e){ if (e.target === $("sheet")) $("sheet").classList.remove("show"); });
 
+document.addEventListener("change", function(e){
+  if (e.target.dataset && e.target.dataset.side !== undefined){ side[e.target.dataset.side] = e.target.value; e.target.classList.remove("miss"); }
+});
+function sideName(d){ var x = MENU.filter(function(m){ return String(m.id) === String(side[d.id]); })[0]; return x ? x.plat : ""; }
+
 $("send").onclick = function(){
+  var missing = [].filter.call(document.querySelectorAll("select[data-side]"), function(s){ return !s.value; });
+  missing.forEach(function(s){ s.classList.add("miss"); });
+  if (missing.length){ missing[0].focus(); return; }
   var num = $("num").value.trim();
   if (!num){ $("numErr").style.display = "block"; $("num").focus(); return; }
   $("numErr").style.display = "none";
   /* Message toujours en français pour la réception */
   var msg = "Nouvelle commande · " + (where === "room" ? "Chambre " : "Table ") + num + "\n\n" +
-    items().map(function(d){ return cart[d.id] + " × " + d.plat + " (" + CARTE.fmt(d.prixNum * cart[d.id]) + ")"; }).join("\n") +
+    items().map(function(d){ return cart[d.id] + " × " + d.plat + (sideName(d) ? ", avec " + sideName(d) : "") + " (" + CARTE.fmt(d.prixNum * cart[d.id]) + ")"; }).join("\n") +
     "\n\nTotal : " + CARTE.fmt(totalOf()) +
     ($("name").value.trim() ? "\nNom : " + $("name").value.trim() : "") +
     ($("rem").value.trim() ? "\nRemarque : " + $("rem").value.trim() : "") +
