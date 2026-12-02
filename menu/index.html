@@ -91,20 +91,16 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
     <div class="total"><span>Total</span><span id="total"></span></div>
     <div class="seg">
       <button data-where="later" class="on"><span data-l="fr">J'arrive au restaurant</span><span data-l="en">I'm on my way</span><span data-l="de">Ich komme gleich</span></button>
-      <button data-where="table"><span data-l="fr">Je suis à table</span><span data-l="en">I'm at my table</span><span data-l="de">Ich sitze am Tisch</span></button>
+      <button data-where="table"><span data-l="fr">Je suis déjà sur place</span><span data-l="en">I'm already here</span><span data-l="de">Ich bin schon da</span></button>
     </div>
     <div id="laterBox">
       <label for="arr"><span data-l="fr">Arrivée au restaurant</span><span data-l="en">Arrival at the restaurant</span><span data-l="de">Ankunft im Restaurant</span></label>
       <select id="arr" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)"></select>
-      <label for="roomIn"><span data-l="fr">Votre chambre</span><span data-l="en">Your room</span><span data-l="de">Ihr Zimmer</span></label>
+      <label for="roomIn"><span data-l="fr">Votre chambre (facultatif)</span><span data-l="en">Your room (optional)</span><span data-l="de">Ihr Zimmer (optional)</span></label>
       <div id="roomFixed" style="display:none;font-size:19px;font-weight:700;padding:6px 0"></div>
       <input id="roomIn" autocomplete="off">
     </div>
-    <div id="tableBox" style="display:none">
-      <label for="num"><span data-l="fr">Numéro de table</span><span data-l="en">Table number</span><span data-l="de">Tischnummer</span></label>
-      <input id="num" inputmode="numeric" autocomplete="off">
-    </div>
-    <div class="err" id="numErr"><span data-l="fr">Indiquez votre chambre ou votre table.</span><span data-l="en">Please enter your room or table.</span><span data-l="de">Bitte Zimmer oder Tisch angeben.</span></div>
+
     <label for="name"><span data-l="fr">Nom (facultatif)</span><span data-l="en">Name (optional)</span><span data-l="de">Name (optional)</span></label>
     <input id="name" autocomplete="name">
     <label for="rem"><span data-l="fr">Remarque (cuisson, allergie…)</span><span data-l="en">Note (cooking, allergy…)</span><span data-l="de">Hinweis (Garstufe, Allergie…)</span></label>
@@ -131,7 +127,7 @@ function render(){
   document.body.className = lang;
   document.documentElement.lang = lang;
   [].forEach.call(document.querySelectorAll(".langs button"), function(b){ b.classList.toggle("on", b.dataset.g === lang); });
-  $("roomTag").textContent = room ? "· " + roomLabel() : table ? "· " + T("Table ", "Table ", "Tisch ") + table : "";
+  $("roomTag").textContent = room ? "· " + roomLabel() : "";
   if (!MENU.length) return;
   var today = MENU.filter(function(d){ return /jour/i.test(d.categorie) && d.dispo; })[0];
   var cats = [], by = {};
@@ -176,7 +172,6 @@ function renderCart(){
   $("total").textContent = CARTE.fmt(tot);
   [].forEach.call(document.querySelectorAll(".seg button"), function(b){ b.classList.toggle("on", b.dataset.where === where); });
   $("laterBox").style.display = where === "later" ? "block" : "none";
-  $("tableBox").style.display = where === "table" ? "block" : "none";
   $("roomFixed").style.display = room ? "block" : "none";
   $("roomFixed").textContent = room ? roomLabel() : "";
   $("roomIn").style.display = room ? "none" : "block";
@@ -193,7 +188,7 @@ document.addEventListener("click", function(e){
   else if (t.dataset.g){ lang = t.dataset.g; render(); }
   else if (t.dataset.where){ where = t.dataset.where; renderCart(); }
 });
-$("openCart").onclick = function(){ if (table) $("num").value = table; $("sheet").classList.add("show"); };
+$("openCart").onclick = function(){ $("sheet").classList.add("show"); };
 $("closeCart").onclick = function(){ $("sheet").classList.remove("show"); };
 $("sheet").addEventListener("click", function(e){ if (e.target === $("sheet")) $("sheet").classList.remove("show"); });
 
@@ -207,13 +202,10 @@ $("send").onclick = function(){
   missing.forEach(function(s){ s.classList.add("miss"); });
   if (missing.length){ missing[0].focus(); return; }
   var chambre = room || $("roomIn").value.trim();
-  var num = $("num").value.trim();
-  var ok = where === "table" ? !!num : !!chambre;
-  if (!ok){ $("numErr").style.display = "block"; (where === "table" ? $("num") : $("roomIn")).focus(); return; }
-  $("numErr").style.display = "none";
+
   /* Message toujours en français pour la réception. Service au restaurant uniquement. */
   var dest;
-  if (where === "table") dest = "Table " + num;
+  if (where === "table") dest = "client déjà sur place";
   else {
     var m = parseInt($("arr").value, 10) || 30, h = new Date(Date.now() + m * 60000);
     var hh = h.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dakar" });
