@@ -6,6 +6,21 @@ var CARTE = {
   base: "https://abdulhakiiim.github.io/hotel-dior/"
 };
 
+CARTE.parseCsvRaw = function (t) {
+  var rows = [], row = [], cur = "", inQ = false;
+  for (var i = 0; i < t.length; i++) {
+    var c = t[i];
+    if (inQ) { if (c === '"' && t[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') { inQ = false; } else { cur += c; } }
+    else if (c === '"') { inQ = true; }
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else { cur += c; }
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  var head = (rows.shift() || []).map(function (h) { return h.trim().toLowerCase(); });
+  return rows.filter(function (r) { return r.join("").trim(); }).map(function (r) { var o = {}; head.forEach(function (h, i) { o[h] = (r[i] || "").trim(); }); return o; });
+};
+
 CARTE.parseCsv = function (t) {
   var rows = [], row = [], cur = "", inQ = false;
   for (var i = 0; i < t.length; i++) {
@@ -41,6 +56,17 @@ CARTE.load = function (fallbackUrl, done) {
     if (!m.length || !("plat" in m[0])) throw 0;
     done(m);
   }).catch(fallback);
+};
+
+/* Onglet « Chambres » : code de la TV -> nom de la chambre. */
+CARTE.loadRooms = function (done) {
+  fetch("https://docs.google.com/spreadsheets/d/" + CARTE.sheetId + "/gviz/tq?tqx=out:csv&sheet=Chambres&t=" + Date.now())
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (t) {
+      var map = {};
+      CARTE.parseCsvRaw(t).forEach(function (o) { if (o.code_tv && o.chambre) map[o.code_tv.trim().toUpperCase()] = o.chambre.trim(); });
+      done(map);
+    }).catch(function () { done({}); });
 };
 
 CARTE.fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " F"; };

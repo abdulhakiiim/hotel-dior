@@ -169,6 +169,8 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
   </section>
 </main>
 
+<div id="tvCode" style="position:fixed;left:3.2rem;bottom:7rem;font-size:1rem;color:var(--muted);font-weight:600;z-index:2"></div>
+
 <nav id="nav">
   <button class="nav on" data-s="home"><span data-l="fr">Accueil</span><span data-l="en">Welcome</span><span data-l="de">Willkommen</span></button>
   <button class="nav" data-s="resto">Restaurant & bar</button>
@@ -190,6 +192,7 @@ var CONFIG = {
 };
 var q = new URLSearchParams(location.search);
 var room = q.get("ch") || q.get("room") || "";
+var tvCode = (q.get("tv") || "").toUpperCase();   // envoyé par l'appli Kanzu Accueil
 var guest = q.get("nom") || "";
 var ssid = q.get("wifi") || "";
 var lang = /^(en|de)$/.test(q.get("lang")) ? q.get("lang") : "fr";
@@ -217,7 +220,10 @@ function qrText(kind){
 }
 
 var MENU = [];
-function loadMenu(){ CARTE.load("../menu/menu.csv", function (m){ MENU = m; renderMenu(); }); }
+function loadMenu(){
+  CARTE.load("../menu/menu.csv", function (m){ MENU = m; renderMenu(); });
+  if (tvCode && !q.get("ch")) CARTE.loadRooms(function (map){ var r = map[tvCode] || ""; if (r !== room){ room = r; render(); } });
+}
 function renderMenu(){
   var H = CARTE.html;
   var today = MENU.filter(function(d){ return /jour/i.test(d.categorie) && d.dispo; })[0];
@@ -238,7 +244,8 @@ function renderMenu(){
 function render(){
   document.body.className = lang;
   document.documentElement.lang = lang;
-  $("roomLbl").textContent = room ? T("Chambre ", "Room ", "Zimmer ") + room : "Hôtel Dior · Saint-Louis";
+  $("roomLbl").textContent = room ? (/^\d+$/.test(room) ? T("Chambre ", "Room ", "Zimmer ") + room : room) : "Hôtel Dior · Saint-Louis";
+  $("tvCode").textContent = (!room && tvCode) ? "Code TV : " + tvCode : "";
   $("guest").textContent = guest ? " " + guest : "";
   $("wifiPass").textContent = CARTE.wifiPass;
   [].forEach.call(document.querySelectorAll(".qr"), function(b){
