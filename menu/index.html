@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9a3d20">
+<title>Hôtel Dior · Restaurant & bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="../carte.js"></script>
+<style>
+:root{--paper:#fbf8f3;--card:#fff;--ink:#1f140e;--muted:#4a3a2f;--terre:#9a3d20;--ocean:#17588a;--sun:#d95300;--line:#e3d6c5;--ok:#1b7a4a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.45 "Source Sans 3",-apple-system,Roboto,Arial,sans-serif;padding-bottom:96px}
+button{font:inherit}
+header{background:var(--terre);color:#fff;padding:18px 16px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
+header p{margin:4px 0 0;font-size:15px;opacity:.95}
+.langs{display:flex;gap:4px;flex:none}
+.langs button{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:18px;padding:4px 10px;font-weight:700;font-size:14px;cursor:pointer}
+.langs button.on{background:#fff;color:var(--terre)}
+.cats{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:6px 12px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.today{background:#fff;border-left:5px solid var(--sun);border-radius:12px;padding:12px 14px;margin:16px 0 0;box-shadow:0 2px 10px rgba(31,20,14,.08)}
+.today small{display:block;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun);font-weight:700}
+h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--terre);margin:24px 0 8px;scroll-margin-top:60px}
+.dish{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.dish .n{flex:1;min-width:0}
+.dish .n b{display:block;font-size:17px;font-weight:700}
+.dish .n span{color:var(--terre);font-weight:700}
+.dish.off{opacity:.6}
+.dish.off .n b{text-decoration:line-through}
+.dish.off em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600}
+.qty{display:flex;align-items:center;gap:8px;flex:none}
+.qty button{width:38px;height:38px;border-radius:50%;border:2px solid var(--terre);background:#fff;color:var(--terre);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+.qty button.add{background:var(--terre);color:#fff}
+.qty b{min-width:18px;text-align:center;font-size:17px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(31,20,14,.1);display:none}
+.bar.show{display:block}
+.bar button{width:100%;max-width:640px;display:flex;margin:0 auto;justify-content:space-between;align-items:center;background:var(--terre);color:#fff;border:0;border-radius:14px;padding:15px 18px;font-weight:700;font-size:17px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(31,20,14,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.panel{background:var(--paper);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.panel h3{font:700 26px "Cormorant Garamond",Georgia,serif;color:var(--terre);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 button{border:0;background:none;font-size:28px;color:var(--muted);cursor:pointer;line-height:1}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.line b{white-space:nowrap}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:19px;padding:12px 0 4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.seg button.on{border-color:var(--terre);background:#fbeee8;color:var(--terre)}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.send{width:100%;margin-top:16px;background:var(--ok);color:#fff;border:0;border-radius:14px;padding:16px;font-weight:700;font-size:18px;cursor:pointer}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0;text-align:center}
+.err{color:#b3261e;font-weight:700;font-size:14px;margin-top:6px;display:none}
+footer{text-align:center;color:var(--muted);font-size:13px;margin:28px 0 8px}
+footer a{color:var(--muted)}
+body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.de [data-l]:not([data-l~="de"]){display:none!important}
+</style>
+</head>
+<body class="fr">
+<header>
+  <div class="top">
+    <h1>Restaurant & bar</h1>
+    <div class="langs"><button data-g="fr">FR</button><button data-g="en">EN</button><button data-g="de">DE</button></div>
+  </div>
+  <p>Hôtel Dior · Saint-Louis <span id="roomTag"></span></p>
+</header>
+<nav class="cats" id="cats"></nav>
+<div class="wrap">
+  <div id="list"><p class="note" data-l="fr">Chargement de la carte…</p><p class="note" data-l="en">Loading the menu…</p><p class="note" data-l="de">Speisekarte wird geladen…</p></div>
+  <footer><span data-l="fr">Prix en francs CFA</span><span data-l="en">Prices in CFA francs</span><span data-l="de">Preise in CFA-Franc</span> · <a href="https://innov-card.com/kanzudigital">Kanzu Digital</a></footer>
+</div>
+
+<div class="bar" id="bar"><button id="openCart"><span id="barCount"></span><span id="barTotal"></span></button></div>
+
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <h3><span data-l="fr">Ma commande</span><span data-l="en">My order</span><span data-l="de">Meine Bestellung</span><button id="closeCart" aria-label="Fermer">×</button></h3>
+    <div id="lines"></div>
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <div class="seg">
+      <button data-where="room" class="on"><span data-l="fr">En chambre</span><span data-l="en">To my room</span><span data-l="de">Aufs Zimmer</span></button>
+      <button data-where="table"><span data-l="fr">Au restaurant</span><span data-l="en">At the restaurant</span><span data-l="de">Im Restaurant</span></button>
+    </div>
+    <label for="num"><span id="numLbl"></span></label>
+    <input id="num" inputmode="numeric" autocomplete="off">
+    <div class="err" id="numErr"><span data-l="fr">Indiquez le numéro.</span><span data-l="en">Please enter the number.</span><span data-l="de">Bitte die Nummer angeben.</span></div>
+    <label for="name"><span data-l="fr">Nom (facultatif)</span><span data-l="en">Name (optional)</span><span data-l="de">Name (optional)</span></label>
+    <input id="name" autocomplete="name">
+    <label for="rem"><span data-l="fr">Remarque (cuisson, allergie…)</span><span data-l="en">Note (cooking, allergy…)</span><span data-l="de">Hinweis (Garstufe, Allergie…)</span></label>
+    <textarea id="rem"></textarea>
+    <button class="send" id="send"><span data-l="fr">Envoyer à la réception sur WhatsApp</span><span data-l="en">Send to the front desk on WhatsApp</span><span data-l="de">Per WhatsApp an die Rezeption senden</span></button>
+    <p class="note"><span data-l="fr">La réception confirme votre commande sur WhatsApp.</span><span data-l="en">The front desk confirms your order on WhatsApp.</span><span data-l="de">Die Rezeption bestätigt Ihre Bestellung per WhatsApp.</span></p>
+  </div>
+</div>
+
+<script>
+var q = new URLSearchParams(location.search);
+var lang = /^(en|de)$/.test(q.get("lang")) ? q.get("lang") : ((navigator.language || "").slice(0, 2) === "de" ? "de" : (navigator.language || "").slice(0, 2) === "en" ? "en" : "fr");
+var room = q.get("ch") || q.get("room") || "";
+var table = q.get("table") || "";
+var where = table ? "table" : "room";
+var MENU = [], cart = {};
+var T = function (fr, en, de) { return lang === "en" ? en : lang === "de" ? de : fr; };
+function $(id){ return document.getElementById(id); }
+var H = CARTE.html;
+
+function render(){
+  document.body.className = lang;
+  document.documentElement.lang = lang;
+  [].forEach.call(document.querySelectorAll(".langs button"), function(b){ b.classList.toggle("on", b.dataset.g === lang); });
+  $("roomTag").textContent = room ? "· " + T("Chambre ", "Room ", "Zimmer ") + room : table ? "· " + T("Table ", "Table ", "Tisch ") + table : "";
+  if (!MENU.length) return;
+  var today = MENU.filter(function(d){ return /jour/i.test(d.categorie) && d.dispo; })[0];
+  var cats = [], by = {};
+  MENU.forEach(function(d){ if (!by[d.categorie]){ by[d.categorie] = []; cats.push(d.categorie); } by[d.categorie].push(d); });
+  $("cats").innerHTML = cats.map(function(c, i){ return '<a href="#c' + i + '">' + H(CARTE.tr(by[c][0], "categorie", lang)) + "</a>"; }).join("");
+  var out = "";
+  if (today) out += '<div class="today"><small>' + H(CARTE.tr(today, "categorie", lang)) + "</small><b>" + H(CARTE.tr(today, "plat", lang)) + "</b></div>";
+  cats.forEach(function(c, i){
+    out += '<h2 id="c' + i + '">' + H(CARTE.tr(by[c][0], "categorie", lang)) + "</h2>";
+    by[c].forEach(function(d){
+      var n = cart[d.id] || 0;
+      out += '<div class="dish' + (d.dispo ? "" : " off") + '"><div class="n"><b>' + H(CARTE.tr(d, "plat", lang)) + "</b><span>" + CARTE.fmt(d.prixNum) + "</span>" +
+        (d.dispo ? "" : " <em>" + T("indisponible aujourd'hui", "not available today", "heute nicht verfügbar") + "</em>") + "</div>" +
+        (d.dispo ? '<div class="qty">' + (n ? '<button data-m="' + d.id + '" aria-label="-">−</button><b>' + n + "</b>" : "") + '<button class="add" data-p="' + d.id + '" aria-label="+">+</button></div>' : "") + "</div>";
+    });
+  });
+  $("list").innerHTML = out;
+  renderCart();
+}
+
+function items(){ return MENU.filter(function(d){ return cart[d.id]; }); }
+function totalOf(){ return items().reduce(function(s, d){ return s + d.prixNum * cart[d.id]; }, 0); }
+function renderCart(){
+  var its = items(), count = its.reduce(function(s, d){ return s + cart[d.id]; }, 0), tot = totalOf();
+  $("bar").classList.toggle("show", count > 0);
+  $("barCount").textContent = T("Voir ma commande", "View my order", "Bestellung ansehen") + " (" + count + ")";
+  $("barTotal").textContent = CARTE.fmt(tot);
+  $("lines").innerHTML = its.map(function(d){ return '<div class="line"><span>' + cart[d.id] + " × " + H(CARTE.tr(d, "plat", lang)) + "</span><b>" + CARTE.fmt(d.prixNum * cart[d.id]) + "</b></div>"; }).join("");
+  $("total").textContent = CARTE.fmt(tot);
+  [].forEach.call(document.querySelectorAll(".seg button"), function(b){ b.classList.toggle("on", b.dataset.where === where); });
+  $("numLbl").textContent = where === "room" ? T("Numéro de chambre", "Room number", "Zimmernummer") : T("Numéro de table", "Table number", "Tischnummer");
+  if (count === 0) $("sheet").classList.remove("show");
+}
+
+document.addEventListener("click", function(e){
+  var t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.p){ cart[t.dataset.p] = (cart[t.dataset.p] || 0) + 1; render(); }
+  else if (t.dataset.m){ cart[t.dataset.m] = Math.max(0, (cart[t.dataset.m] || 0) - 1); if (!cart[t.dataset.m]) delete cart[t.dataset.m]; render(); }
+  else if (t.dataset.g){ lang = t.dataset.g; render(); }
+  else if (t.dataset.where){ where = t.dataset.where; $("num").value = where === "room" ? room : table; renderCart(); }
+});
+$("openCart").onclick = function(){ $("num").value = where === "room" ? room : table; $("sheet").classList.add("show"); };
+$("closeCart").onclick = function(){ $("sheet").classList.remove("show"); };
+$("sheet").addEventListener("click", function(e){ if (e.target === $("sheet")) $("sheet").classList.remove("show"); });
+
+$("send").onclick = function(){
+  var num = $("num").value.trim();
+  if (!num){ $("numErr").style.display = "block"; $("num").focus(); return; }
+  $("numErr").style.display = "none";
+  /* Message toujours en français pour la réception */
+  var msg = "Nouvelle commande · " + (where === "room" ? "Chambre " : "Table ") + num + "\n\n" +
+    items().map(function(d){ return cart[d.id] + " × " + d.plat + " (" + CARTE.fmt(d.prixNum * cart[d.id]) + ")"; }).join("\n") +
+    "\n\nTotal : " + CARTE.fmt(totalOf()) +
+    ($("name").value.trim() ? "\nNom : " + $("name").value.trim() : "") +
+    ($("rem").value.trim() ? "\nRemarque : " + $("rem").value.trim() : "") +
+    (lang !== "fr" ? "\nLangue du client : " + (lang === "en" ? "anglais" : "allemand") : "");
+  location.href = "https://wa.me/" + CARTE.wa + "?text=" + encodeURIComponent(msg);
+};
+
+render();
+CARTE.load("menu.csv", function(m){ MENU = m; render(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hôtel Dior · Bienvenue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="qrcode.js"></script>
+<script src="../carte.js"></script>
+<style>
+/* Base 1920×1080 : 1rem = 20 px en Full HD, proportionnel ailleurs */
+html{font-size:calc(100vw / 96)}
+:root{
+  --paper:#fbf8f3;
+  --ink:#1f140e;        /* texte principal, très foncé pour la lisibilité */
+  --muted:#4a3a2f;      /* texte secondaire, encore bien contrasté */
+  --terre:#9a3d20;      /* terre cuite, assombrie */
+  --ocean:#17588a;      /* bleu, assombri */
+  --sun:#d95300;
+  --line:#d9cbb8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:"Source Sans 3",Arial,sans-serif}
+
+/* Photo à droite, le texte reste toujours sur fond clair uni */
+.photo{position:fixed;top:0;right:0;bottom:0;width:46%;background:#d9cbb8 center/cover no-repeat}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--paper) 0%,rgba(251,248,243,0) 22%)}
+
+header{position:fixed;top:0;left:0;right:0;height:7.2rem;display:flex;align-items:center;justify-content:space-between;padding:0 3.2rem;z-index:2}
+.logo img{height:3.4rem;display:block}
+.logo span{font:700 2.6rem "Cormorant Garamond",serif;color:var(--terre)}
+.chip{background:#fff;border-radius:1.2rem;padding:.7rem 1.3rem;text-align:right;box-shadow:0 .2rem 1.2rem rgba(31,20,14,.18)}
+.chip .t{font-size:2.6rem;font-weight:700;line-height:1;color:var(--ink)}
+.chip .d{font-size:1.1rem;color:var(--muted);margin-top:.2rem;font-weight:600}
+.chip .w{font-size:1.1rem;color:var(--ocean);font-weight:700;margin-top:.15rem}
+
+main{position:fixed;top:7.2rem;left:0;bottom:6.4rem;width:54%;padding:1.4rem 2rem 0 3.2rem;z-index:1;background:var(--paper)}
+section{display:none;height:100%}
+section.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+.room{font-size:1.2rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ocean);font-weight:700}
+h1{font:700 5.2rem/0.95 "Cormorant Garamond",serif;color:var(--terre);margin:.6rem 0 1rem}
+h1 em{font-style:italic;font-weight:600;color:var(--ink)}
+h2{font:700 3.8rem/1 "Cormorant Garamond",serif;color:var(--terre);margin:.4rem 0 1rem}
+p.lead{font-size:1.6rem;line-height:1.45;margin:0 0 1.4rem;max-width:46rem;color:var(--ink)}
+.list{margin:0;padding:0;list-style:none;max-width:48rem}
+.list li{display:flex;align-items:baseline;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:1.5rem}
+.list li b{font-weight:700}
+.list li span{color:var(--muted);font-size:1.3rem;font-weight:600;margin-left:auto;text-align:right}
+.list li .dot{margin-left:0}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--sun);flex:none;transform:translateY(-.15rem)}
+
+.menu{columns:2;column-gap:2.4rem;max-width:48rem}
+.cat{break-inside:avoid;margin-bottom:1rem}
+.cat h3{font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ocean);margin:0 0 .3rem}
+.dish{display:flex;justify-content:space-between;gap:1rem;font-size:1.35rem;font-weight:600;padding:.3rem 0;border-bottom:1px dotted var(--line)}
+.dish.off{color:#8c7d72;text-decoration:line-through;font-weight:400}
+.dish i{font-style:normal;color:var(--terre);font-weight:700;white-space:nowrap}
+.today{background:#fff;border-left:.4rem solid var(--sun);border-radius:.6rem;padding:.8rem 1.2rem;margin-bottom:1.2rem;max-width:48rem;box-shadow:0 .2rem 1rem rgba(31,20,14,.12)}
+.today small{display:block;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sun);font-weight:700}
+.today b{font:700 2.1rem "Cormorant Garamond",serif}
+.today i{font-style:normal;color:var(--terre);font-weight:700;float:right;font-size:1.5rem;margin-top:.4rem}
+
+/* Carte QR sur la photo */
+.qr{position:fixed;right:3.2rem;bottom:8.4rem;width:18rem;background:#fff;border-radius:1.4rem;padding:1.2rem;text-align:center;box-shadow:0 .6rem 2.4rem rgba(31,20,14,.35);z-index:2}
+.qr .code svg{width:12.6rem;height:12.6rem;display:block;margin:0 auto}
+.qr b{display:block;font-size:1.45rem;color:var(--ocean);margin-top:.6rem}
+.qr span{display:block;font-size:1.1rem;color:var(--muted);font-weight:600}
+.qr .pass{font-size:2rem;font-weight:700;color:var(--ink);letter-spacing:.04em;margin:.3rem 0}
+
+nav{position:fixed;left:0;right:0;bottom:0;height:6.4rem;background:#fff;border-top:2px solid var(--line);display:flex;align-items:center;gap:.5rem;padding:0 2.4rem;z-index:3}
+.nav{all:unset;font-size:1.4rem;font-weight:700;color:var(--ink);padding:.7rem 1.3rem;border-radius:999px;border:.2rem solid transparent;cursor:pointer;white-space:nowrap}
+.nav.on{background:var(--terre);color:#fff}
+.nav:focus{outline:none;border-color:var(--sun);background:#fff0e3;color:var(--ink)}
+.nav.on:focus{background:var(--terre);color:#fff;box-shadow:0 0 0 .28rem rgba(217,83,0,.5)}
+.nav.lg{font-size:1.2rem;padding:.6rem .9rem}
+.nav.lg.cur{text-decoration:underline;text-underline-offset:.3rem}
+.sep{width:1px;height:2.6rem;background:var(--line);margin:0 .4rem}
+.navright{margin-left:auto;font-size:1.1rem;color:var(--muted);font-weight:600;text-align:right;line-height:1.35}
+.navright b{color:var(--ink)}
+
+body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.de [data-l]:not([data-l~="de"]){display:none!important}
+</style>
+</head>
+<body class="fr">
+<div class="photo" id="photo"></div>
+
+<header>
+  <div class="logo"><img src="https://www.hotel-dior-senegal.com/local/cache-vignettes/L399xH81/hotel-dior-a6bd1.png" alt="Hôtel Dior" onerror="this.outerHTML='<span>Hôtel Dior</span>'"></div>
+  <div class="chip"><div class="t" id="time">--:--</div><div class="d" id="date"></div><div class="w" id="weather"></div></div>
+</header>
+
+<main>
+  <!-- Accueil -->
+  <section id="home" class="on" data-photo="https://www.hotel-dior-senegal.com/local/cache-gd2/fd/c98fc50017b7fc59b721de8ed4407f.jpg">
+    <div class="room" id="roomLbl"></div>
+    <h1><span data-l="fr">Bienvenue</span><span data-l="en">Welcome</span><span data-l="de">Willkommen</span><em id="guest"></em></h1>
+    <p class="lead" data-l="fr">Entre le fleuve et l'océan, toute l'équipe de l'Hôtel Dior vous souhaite un excellent séjour.</p>
+    <p class="lead" data-l="en">Between the river and the ocean, the whole Hôtel Dior team wishes you a wonderful stay.</p>
+    <p class="lead" data-l="de">Zwischen Fluss und Ozean wünscht Ihnen das ganze Team des Hôtel Dior einen wunderbaren Aufenthalt.</p>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Petit-déjeuner buffet</b><b data-l="en">Breakfast buffet</b><b data-l="de">Frühstücksbuffet</b><span data-l="fr">inclus</span><span data-l="en">included</span><span data-l="de">inklusive</span></li>
+      <li><span class="dot"></span><b data-l="fr">Piscine et plage privée</b><b data-l="en">Pool and private beach</b><b data-l="de">Pool und Privatstrand</b><span data-l="fr">accès libre</span><span data-l="en">open to guests</span><span data-l="de">für Gäste frei</span></li>
+      <li><span class="dot"></span><b data-l="fr">Départ</b><b data-l="en">Check-out</b><b data-l="de">Abreise</b><span data-l="fr">avant 12h</span><span data-l="en">before 12 PM</span><span data-l="de">bis 12 Uhr</span></li>
+      <li><span class="dot"></span><b data-l="fr">Coucher du soleil</b><b data-l="en">Sunset</b><b data-l="de">Sonnenuntergang</b><span id="sunset">—</span></li>
+    </ul>
+    <div class="qr" data-q="wifi"><div class="code"></div><b>Wi-Fi</b><span data-l="fr">Mot de passe</span><span data-l="en">Password</span><span data-l="de">Passwort</span><div class="pass" id="wifiPass"></div></div>
+  </section>
+
+  <!-- Restaurant -->
+  <section id="resto" data-photo="https://www.hotel-dior-senegal.com/local/cache-gd2/dc/60b016b84a5a8074edf07e8d2fd192.jpg">
+    <div class="room" data-l="fr">Cuisine du marché</div><div class="room" data-l="en">Market cuisine</div><div class="room" data-l="de">Marktküche</div>
+    <h2>Restaurant & bar</h2>
+    <div class="today" id="today"></div>
+    <div class="menu" id="menu"></div>
+    <div class="qr" data-q="resto"><div class="code"></div><b data-l="fr">Commander</b><b data-l="en">Order</b><b data-l="de">Bestellen</b><span data-l="fr">Scannez la carte avec votre téléphone</span><span data-l="en">Scan the menu with your phone</span><span data-l="de">Speisekarte mit dem Handy scannen</span></div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" data-photo="https://www.hotel-dior-senegal.com/local/cache-vignettes/L1024xH768/whatsapp_image_2020-07-08_at_14.56_09_5_-ef35b.jpg">
+    <div class="room" data-l="fr">À votre service</div><div class="room" data-l="en">At your service</div><div class="room" data-l="de">Zu Ihren Diensten</div>
+    <h2 data-l="fr">Services de l'hôtel</h2><h2 data-l="en">Hotel services</h2><h2 data-l="de">Hotelservice</h2>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Ménage et serviettes</b><b data-l="en">Housekeeping and towels</b><b data-l="de">Zimmerreinigung und Handtücher</b><span data-l="fr">sur demande</span><span data-l="en">on request</span><span data-l="de">auf Anfrage</span></li>
+      <li><span class="dot"></span><b data-l="fr">Départ tardif</b><b data-l="en">Late check-out</b><b data-l="de">Später Check-out</b><span data-l="fr">selon disponibilité</span><span data-l="en">subject to availability</span><span data-l="de">nach Verfügbarkeit</span></li>
+      <li><span class="dot"></span><b data-l="fr">Transferts</b><b data-l="en">Transfers</b><b data-l="de">Transfers</b><span data-l="fr">aéroport, Dakar, centre-ville</span><span data-l="en">airport, Dakar, town</span><span data-l="de">Flughafen, Dakar, Stadt</span></li>
+      <li><span class="dot"></span><b data-l="fr">Séminaires et événements</b><b data-l="en">Meetings and events</b><b data-l="de">Seminare und Events</b><span data-l="fr">sur mesure</span><span data-l="en">tailor-made</span><span data-l="de">nach Maß</span></li>
+      <li><span class="dot"></span><b data-l="fr">Piscine</b><b data-l="en">Pool</b><b data-l="de">Pool</b><span data-l="fr">eau entre 20 et 30 °C</span><span data-l="en">water 20 to 30 °C</span><span data-l="de">Wasser 20 bis 30 °C</span></li>
+      <li><span class="dot"></span><b data-l="fr">Parking</b><b data-l="en">Parking</b><b data-l="de">Parkplatz</b><span data-l="fr">gratuit</span><span data-l="en">free</span><span data-l="de">kostenlos</span></li>
+    </ul>
+    <div class="qr" data-q="serv"><div class="code"></div><b data-l="fr">Faire une demande</b><b data-l="en">Make a request</b><b data-l="de">Anfrage senden</b><span data-l="fr">Réponse de la réception sur WhatsApp</span><span data-l="en">Front desk replies on WhatsApp</span><span data-l="de">Antwort der Rezeption per WhatsApp</span></div>
+  </section>
+
+  <!-- Excursions -->
+  <section id="trips" data-photo="https://www.hotel-dior-senegal.com/local/cache-gd2/df/7f7aa830e59b820a53e56984f6dc7b.jpg">
+    <div class="room" data-l="fr">À découvrir</div><div class="room" data-l="en">To discover</div><div class="room" data-l="de">Zu entdecken</div>
+    <h2 data-l="fr en">Excursions</h2><h2 data-l="de">Ausflüge</h2>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Parc des oiseaux du Djoudj</b><b data-l="en">Djoudj bird park</b><b data-l="de">Vogelpark Djoudj</b><span data-l="fr">nov. à avril</span><span data-l="en">Nov to April</span><span data-l="de">Nov. bis April</span></li>
+      <li><span class="dot"></span><b data-l="fr">Pirogue, Langue de Barbarie</b><b data-l="en">Canoe, Langue de Barbarie</b><b data-l="de">Pirogenfahrt, Langue de Barbarie</b><span data-l="fr">mangrove et îles</span><span data-l="en">mangroves and islands</span><span data-l="de">Mangroven und Inseln</span></li>
+      <li><span class="dot"></span><b data-l="fr">L'île en calèche</b><b data-l="en">The island by carriage</b><b data-l="de">Die Insel mit der Kutsche</b><span data-l="fr">guide certifié</span><span data-l="en">certified guide</span><span data-l="de">zertifizierter Führer</span></li>
+      <li><span class="dot"></span><b data-l="fr">Quartier de Guet Ndar</b><b data-l="en">Guet Ndar district</b><b data-l="de">Fischerviertel Guet Ndar</b><span data-l="fr">retour des pirogues</span><span data-l="en">canoes return</span><span data-l="de">Rückkehr der Pirogen</span></li>
+      <li><span class="dot"></span><b data-l="fr">Croisière Bou El Mogdad</b><b data-l="en">Bou El Mogdad cruise</b><b data-l="de">Flusskreuzfahrt Bou El Mogdad</b><span data-l="fr">jusqu'à Podor</span><span data-l="en">up to Podor</span><span data-l="de">bis Podor</span></li>
+      <li><span class="dot"></span><b data-l="fr">Marchés de Sor et Ndar-Toute</b><b data-l="en">Sor and Ndar-Toute markets</b><b data-l="de">Märkte von Sor und Ndar-Toute</b><span data-l="fr">tissus, artisanat</span><span data-l="en">fabrics, crafts</span><span data-l="de">Stoffe, Kunsthandwerk</span></li>
+    </ul>
+    <div class="qr" data-q="trip"><div class="code"></div><b data-l="fr">Réserver</b><b data-l="en">Book</b><b data-l="de">Buchen</b><span data-l="fr">Auprès de la réception</span><span data-l="en">With the front desk</span><span data-l="de">Bei der Rezeption</span></div>
+  </section>
+
+  <!-- Infos -->
+  <section id="info" data-photo="https://www.hotel-dior-senegal.com/local/cache-gd2/9d/8431426b6410be5a15bc027dd80409.jpg">
+    <div class="room" data-l="fr">Bon à savoir</div><div class="room" data-l="en">Good to know</div><div class="room" data-l="de">Gut zu wissen</div>
+    <h2 data-l="fr">Infos pratiques</h2><h2 data-l="en">Practical info</h2><h2 data-l="de">Praktische Infos</h2>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Arrivée</b><b data-l="en">Check-in</b><b data-l="de">Anreise</b><span data-l="fr">à partir de 13h30</span><span data-l="en">from 1:30 PM</span><span data-l="de">ab 13:30 Uhr</span></li>
+      <li><span class="dot"></span><b data-l="fr">Départ</b><b data-l="en">Check-out</b><b data-l="de">Abreise</b><span data-l="fr">avant 12h</span><span data-l="en">before 12 PM</span><span data-l="de">bis 12 Uhr</span></li>
+      <li><span class="dot"></span><b data-l="fr">Réception</b><b data-l="en">Front desk</b><b data-l="de">Rezeption</b><span>33 961 31 18</span></li>
+      <li><span class="dot"></span><b data-l="fr">Urgences</b><b data-l="en">Emergencies</b><b data-l="de">Notfälle</b><span data-l="fr">Police 17 · Pompiers 18 · SAMU 1515</span><span data-l="en">Police 17 · Fire 18 · Ambulance 1515</span><span data-l="de">Polizei 17 · Feuerwehr 18 · Notarzt 1515</span></li>
+    </ul>
+    <p class="lead" style="margin-top:1.4rem" data-l="fr">Un beau séjour ? Votre avis aide d'autres voyageurs à nous trouver.</p>
+    <p class="lead" style="margin-top:1.4rem" data-l="en">Enjoyed your stay? Your review helps other travellers find us.</p>
+    <p class="lead" style="margin-top:1.4rem" data-l="de">Hat es Ihnen gefallen? Ihre Bewertung hilft anderen Reisenden, uns zu finden.</p>
+    <div class="qr" data-q="review"><div class="code"></div><b data-l="fr">Laisser un avis</b><b data-l="en">Leave a review</b><b data-l="de">Bewertung abgeben</b><span>Google</span></div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button class="nav on" data-s="home"><span data-l="fr">Accueil</span><span data-l="en">Welcome</span><span data-l="de">Willkommen</span></button>
+  <button class="nav" data-s="resto">Restaurant & bar</button>
+  <button class="nav" data-s="services">Services</button>
+  <button class="nav" data-s="trips"><span data-l="fr en">Excursions</span><span data-l="de">Ausflüge</span></button>
+  <button class="nav" data-s="info"><span data-l="fr">Infos</span><span data-l="en">Info</span><span data-l="de">Infos</span></button>
+  <span class="sep"></span>
+  <button class="nav lg" data-s="lang:fr">FR</button>
+  <button class="nav lg" data-s="lang:en">EN</button>
+  <button class="nav lg" data-s="lang:de">DE</button>
+  <div class="navright"><span data-l="fr">◀ ▶ télécommande · OK · Retour : télévision</span><span data-l="en">◀ ▶ remote · OK · Back: TV</span><span data-l="de">◀ ▶ Fernbedienung · OK · Zurück: Fernsehen</span><br><span data-l="fr">Réception</span><span data-l="en">Front desk</span><span data-l="de">Rezeption</span> <b>33 961 31 18</b></div>
+</nav>
+
+<script>
+/* Réglages possibles dans l'adresse de la TV : ?ch=12 (chambre), &lang=de, &wifi=NOM_DU_RESEAU (affiche aussi un QR Wi-Fi) */
+var CONFIG = {
+  lat: 15.9978, lng: -16.5103,
+  review: "https://maps.google.com/?cid=8437577842977840301"
+};
+var q = new URLSearchParams(location.search);
+var room = q.get("ch") || q.get("room") || "";
+var guest = q.get("nom") || "";
+var ssid = q.get("wifi") || "";
+var lang = /^(en|de)$/.test(q.get("lang")) ? q.get("lang") : "fr";
+var T = function (fr, en, de) { return lang === "en" ? en : lang === "de" ? de : fr; };
+function $(id){ return document.getElementById(id); }
+function wa(fr, en, de){
+  var r = room ? T(" (chambre " + room + ")", " (room " + room + ")", " (Zimmer " + room + ")") : "";
+  return "https://wa.me/" + CARTE.wa + "?text=" + encodeURIComponent(T(fr, en, de) + r);
+}
+function esc(s){ return s.replace(/([\\;,:"])/g, "\\$1"); }
+
+function qrInto(el, text){
+  if (!text){ el.innerHTML = ""; return; }
+  if (!window.qrcode){ el.textContent = text; return; }
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+  var c = qrcode(0, "M"); c.addData(text); c.make();
+  el.innerHTML = c.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+}
+function qrText(kind){
+  if (kind === "wifi") return ssid ? "WIFI:T:WPA;S:" + esc(ssid) + ";P:" + esc(CARTE.wifiPass) + ";;" : "";
+  if (kind === "resto") return CARTE.base + "menu/?lang=" + lang + (room ? "&ch=" + encodeURIComponent(room) : "");
+  if (kind === "serv") return wa("Bonjour, j'ai une demande :", "Hello, I have a request:", "Guten Tag, ich habe eine Anfrage:");
+  if (kind === "trip") return wa("Bonjour, je souhaite réserver une excursion :", "Hello, I'd like to book an excursion:", "Guten Tag, ich möchte einen Ausflug buchen:");
+  return CONFIG.review;
+}
+
+var MENU = [];
+function loadMenu(){ CARTE.load("../menu/menu.csv", function (m){ MENU = m; renderMenu(); }); }
+function renderMenu(){
+  var H = CARTE.html;
+  var today = MENU.filter(function(d){ return /jour/i.test(d.categorie) && d.dispo; })[0];
+  $("today").style.display = today ? "" : "none";
+  if (today) $("today").innerHTML = "<small>" + H(CARTE.tr(today, "categorie", lang)) + "</small><i>" + CARTE.fmt(today.prixNum) + "</i><b>" + H(CARTE.tr(today, "plat", lang)) + "</b>";
+  var cats = [], by = {};
+  MENU.forEach(function(d){ if (/jour/i.test(d.categorie)) return; if (!by[d.categorie]){ by[d.categorie] = []; cats.push(d.categorie); } by[d.categorie].push(d); });
+  $("menu").innerHTML = cats.map(function(c){
+    return '<div class="cat"><h3>' + H(CARTE.tr(by[c][0], "categorie", lang)) + "</h3>" + by[c].map(function(d){
+      return '<div class="dish' + (d.dispo ? "" : " off") + '"><span>' + H(CARTE.tr(d, "plat", lang)) + "</span><i>" + CARTE.fmt(d.prixNum) + "</i></div>";
+    }).join("") + "</div>";
+  }).join("");
+}
+
+function render(){
+  document.body.className = lang;
+  document.documentElement.lang = lang;
+  $("roomLbl").textContent = room ? T("Chambre ", "Room ", "Zimmer ") + room : "Hôtel Dior · Saint-Louis";
+  $("guest").textContent = guest ? " " + guest : "";
+  $("wifiPass").textContent = CARTE.wifiPass;
+  [].forEach.call(document.querySelectorAll(".qr"), function(b){
+    var code = b.querySelector(".code"), t = qrText(b.dataset.q);
+    qrInto(code, t); code.style.display = t ? "" : "none";
+  });
+  navs.forEach(function(n){ n.classList.toggle("cur", n.dataset.s === "lang:" + lang); });
+  renderMenu(); tick(); weather();
+}
+
+function tick(){
+  var d = new Date(), loc = T("fr-FR", "en-GB", "de-DE");
+  $("time").textContent = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dakar" });
+  $("date").textContent = d.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Dakar" });
+}
+setInterval(tick, 15000);
+
+var wx = null;
+function weather(){
+  function show(){
+    $("weather").textContent = Math.round(wx.current.temperature_2m) + " °C · " + T("vent ", "wind ", "Wind ") + Math.round(wx.current.wind_speed_10m) + " km/h";
+    $("sunset").textContent = T("aujourd'hui à ", "today at ", "heute um ") + wx.daily.sunset[0].slice(11, 16);
+  }
+  if (wx) return show();
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.lat + "&longitude=" + CONFIG.lng + "&current=temperature_2m,wind_speed_10m&daily=sunset&timezone=Africa%2FDakar&forecast_days=1")
+    .then(function(r){ return r.json(); }).then(function(j){ wx = j; show(); }).catch(function(){});
+}
+setInterval(function(){ wx = null; weather(); loadMenu(); }, 15 * 60000);
+
+/* Navigation à la télécommande */
+var navs = [].slice.call(document.querySelectorAll(".nav"));
+var idx = 0;
+function setPhoto(id){ var s = $(id); if (s && s.dataset.photo) $("photo").style.backgroundImage = "url('" + s.dataset.photo + "')"; }
+function open(name){
+  if (name.indexOf("lang:") === 0){ lang = name.slice(5); render(); return; }
+  navs.forEach(function(n){ n.classList.toggle("on", n.dataset.s === name); });
+  [].forEach.call(document.querySelectorAll("section"), function(s){ s.classList.toggle("on", s.id === name); });
+  setPhoto(name);
+}
+function focusNav(i){ idx = (i + navs.length) % navs.length; navs[idx].focus(); }
+navs.forEach(function(n, i){
+  n.addEventListener("click", function(){ idx = i; open(n.dataset.s); });
+  n.addEventListener("focus", function(){ idx = i; if (n.dataset.s.indexOf("lang:") !== 0) open(n.dataset.s); });
+});
+document.addEventListener("keydown", function(e){
+  var k = e.key || e.keyCode;
+  if (k === "ArrowRight" || k === 39 || k === "ArrowDown" || k === 40){ focusNav(idx + 1); e.preventDefault(); }
+  else if (k === "ArrowLeft" || k === 37 || k === "ArrowUp" || k === 38){ focusNav(idx - 1); e.preventDefault(); }
+  else if (k === "Enter" || k === 13){ open(navs[idx].dataset.s); e.preventDefault(); }
+  resetIdle();
+});
+var idle;
+function resetIdle(){ clearTimeout(idle); idle = setTimeout(function(){ focusNav(0); open("home"); }, 180000); }
+
+[].forEach.call(document.querySelectorAll("section"), function(s){ var i = new Image(); i.src = s.dataset.photo; });
+
+render(); loadMenu(); setPhoto("home"); focusNav(0); resetIdle();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+categorie,categorie_en,categorie_de,plat,plat_en,plat_de,prix,disponible
+Plat du jour,Dish of the day,Tagesgericht,Thiéboudiène Penda Mbaye,Thieboudienne Penda Mbaye (fish & rice),Thieboudienne Penda Mbaye (Fisch mit Reis),5000,oui
+Entrées,Starters,Vorspeisen,Salade de la mer,Seafood salad,Meeresfrüchtesalat,4000,oui
+Entrées,Starters,Vorspeisen,Soupe de poisson,Fish soup,Fischsuppe,3500,oui
+Poissons & fruits de mer,Fish & seafood,Fisch & Meeresfrüchte,Poisson grillé du jour,Grilled fish of the day,Gegrillter Fisch des Tages,6500,oui
+Poissons & fruits de mer,Fish & seafood,Fisch & Meeresfrüchte,Gambas grillées,Grilled king prawns,Gegrillte Riesengarnelen,9000,oui
+Poissons & fruits de mer,Fish & seafood,Fisch & Meeresfrüchte,Brochettes de lotte,Monkfish skewers,Seeteufelspieße,7000,non
+Grillades,Grills,Grillgerichte,Brochettes de bœuf,Beef skewers,Rindfleischspieße,6000,oui
+Grillades,Grills,Grillgerichte,Demi-poulet grillé,Half grilled chicken,Halbes gegrilltes Hähnchen,5500,oui
+Desserts,Desserts,Desserts,Salade de fruits frais,Fresh fruit salad,Frischer Obstsalat,2500,oui
+Desserts,Desserts,Desserts,Thiakry,Thiakry (millet & curd),Thiakry (Hirse mit Quark),2000,oui
+Bar,Bar,Bar,Jus de bissap ou de bouye,Bissap or baobab juice,Bissap- oder Baobabsaft,1500,oui
+Bar,Bar,Bar,Cocktail du jour,Cocktail of the day,Cocktail des Tages,4000,oui
