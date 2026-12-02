@@ -14,29 +14,47 @@
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font:17px/1.45 "Source Sans 3",-apple-system,Roboto,Arial,sans-serif;padding-bottom:96px}
 button{font:inherit}
-header{background:var(--terre);color:#fff;padding:18px 16px 16px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-header h1{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
-header p{margin:4px 0 0;font-size:15px;opacity:.95}
+.topbar{background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.topbar img{height:34px;display:block}
+.topbar .fallback{font:700 24px "Cormorant Garamond",Georgia,serif;color:var(--terre)}
 .langs{display:flex;gap:4px;flex:none}
-.langs button{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:18px;padding:4px 10px;font-weight:700;font-size:14px;cursor:pointer}
-.langs button.on{background:#fff;color:var(--terre)}
-.cats{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.langs button{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:18px;padding:4px 10px;font-weight:700;font-size:13px;cursor:pointer}
+.langs button.on{background:var(--terre);border-color:var(--terre);color:#fff}
+.hero{position:relative;height:210px;background:var(--terre) center/cover no-repeat;color:#fff;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,20,14,.05) 20%,rgba(31,20,14,.78))}
+.hero .in{position:relative;z-index:1;padding:0 18px 18px;width:100%;max-width:640px;margin:0 auto}
+.hero small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;opacity:.95}
+.hero h1{font:700 40px/1 "Cormorant Garamond",Georgia,serif;margin:4px 0 6px}
+.hero p{margin:0;font-size:15px;opacity:.95}
+.chip{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:2px 10px;font-size:13px;font-weight:700;margin-left:6px}
+.intro{text-align:center;max-width:520px;margin:18px auto 0;padding:0 16px;color:var(--muted);font-size:15px}
+.intro b{display:block;font:italic 600 21px "Cormorant Garamond",Georgia,serif;color:var(--terre);margin-bottom:2px}
+.cats{position:sticky;top:0;z-index:5;background:rgba(251,248,243,.96);backdrop-filter:blur(6px);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none;margin-top:14px}
 .cats::-webkit-scrollbar{display:none}
-.cats a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:6px 12px}
+.cats a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:6px 13px;transition:all .2s}
+.cats a.on{background:var(--terre);border-color:var(--terre);color:#fff}
+.cathead{text-align:center;margin:30px 0 12px;scroll-margin-top:64px}
+.cathead small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ocean);font-weight:700}
+.cathead h2{margin:2px 0 0}
+.cathead .orn{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--sun);margin-top:6px}
+.cathead .orn i{display:block;width:44px;height:1px;background:var(--line)}
+.cathead .orn span{font-size:10px}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 .today{background:#fff;border-left:5px solid var(--sun);border-radius:12px;padding:12px 14px;margin:16px 0 0;box-shadow:0 2px 10px rgba(31,20,14,.08)}
 .today small{display:block;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun);font-weight:700}
-h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--terre);margin:24px 0 8px;scroll-margin-top:60px}
-.dish{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+h2{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--terre);margin:24px 0 8px}
+.dish{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(31,20,14,.05)}
 .dish .n{flex:1;min-width:0}
-.dish .n b{display:block;font-size:17px;font-weight:700}
-.dish .n span{color:var(--terre);font-weight:700}
+.dish .n b{display:block;font:700 21px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.dish .n i{display:block;font-size:13px;color:#7b6a5d;margin-top:2px}
+.dish .n span{display:inline-block;margin-top:6px;color:var(--terre);font-weight:700;font-size:16px}
 .dish.off{opacity:.6}
 .dish.off .n b{text-decoration:line-through}
 .dish.off em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600}
-.sides{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px;font-weight:600}
-.sides span{color:var(--muted);font-weight:400}
+.sides{text-align:center}
+.sides .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sides .pills b{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:7px 14px;font-weight:600}
+.sides p{color:var(--muted);font-size:14px;margin:10px 0 0}
 .line select{display:block;margin-top:6px;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;background:#fff;color:var(--ink)}
 .line select.miss{border-color:#b3261e}
 .qty{display:flex;align-items:center;gap:8px;flex:none}
@@ -63,23 +81,37 @@ textarea{min-height:64px;resize:vertical}
 .send{width:100%;margin-top:16px;background:var(--ok);color:#fff;border:0;border-radius:14px;padding:16px;font-weight:700;font-size:18px;cursor:pointer}
 .note{font-size:14px;color:var(--muted);margin:10px 0 0;text-align:center}
 .err{color:#b3261e;font-weight:700;font-size:14px;margin-top:6px;display:none}
-footer{text-align:center;color:var(--muted);font-size:13px;margin:28px 0 8px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin:36px 0 10px}
+footer b{display:block;font:italic 700 28px "Cormorant Garamond",Georgia,serif;color:var(--terre);margin-bottom:6px}
+.credit{font-size:12px;opacity:.75;margin-top:8px}
 footer a{color:var(--muted)}
 body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.de [data-l]:not([data-l~="de"]){display:none!important}
 </style>
 </head>
 <body class="fr">
-<header>
-  <div class="top">
+<div class="topbar">
+  <img src="https://www.hotel-dior-senegal.com/local/cache-vignettes/L399xH81/hotel-dior-a6bd1.png" alt="Hôtel Dior" onerror="this.outerHTML='&lt;span class=fallback&gt;Hôtel Dior&lt;/span&gt;'">
+  <div class="langs"><button data-g="fr">FR</button><button data-g="en">EN</button><button data-g="de">DE</button></div>
+</div>
+<header class="hero" style="background-image:url('https://www.hotel-dior-senegal.com/local/cache-gd2/dc/60b016b84a5a8074edf07e8d2fd192.jpg')">
+  <div class="in">
+    <small><span data-l="fr">Menu de la semaine</span><span data-l="en">This week's menu</span><span data-l="de">Menü der Woche</span></small>
     <h1>Restaurant & bar</h1>
-    <div class="langs"><button data-g="fr">FR</button><button data-g="en">EN</button><button data-g="de">DE</button></div>
+    <p>Hôtel Dior · Saint-Louis du Sénégal<span class="chip" id="roomTag" style="display:none"></span></p>
   </div>
-  <p><span data-l="fr">Menu de la semaine</span><span data-l="en">This week's menu</span><span data-l="de">Menü der Woche</span> · Hôtel Dior <span id="roomTag"></span></p>
 </header>
+<div class="intro">
+  <b data-l="fr">Bienvenue à notre table</b><b data-l="en">Welcome to our table</b><b data-l="de">Willkommen an unserem Tisch</b>
+  <span data-l="fr">Choisissez vos plats et envoyez votre commande à la réception. Elle vous est servie au restaurant.</span>
+  <span data-l="en">Choose your dishes and send your order to the front desk. It is served in the restaurant.</span>
+  <span data-l="de">Wählen Sie Ihre Gerichte und senden Sie die Bestellung an die Rezeption. Serviert wird im Restaurant.</span>
+</div>
 <nav class="cats" id="cats"></nav>
 <div class="wrap">
   <div id="list"><p class="note" data-l="fr">Chargement de la carte…</p><p class="note" data-l="en">Loading the menu…</p><p class="note" data-l="de">Speisekarte wird geladen…</p></div>
-  <footer><span data-l="fr">Prix en francs CFA</span><span data-l="en">Prices in CFA francs</span><span data-l="de">Preise in CFA-Franc</span> · <a href="https://innov-card.com/kanzudigital">Kanzu Digital</a></footer>
+  <footer><b data-l="fr">Bon appétit</b><b data-l="en">Enjoy your meal</b><b data-l="de">Guten Appetit</b>
+    <span data-l="fr">Prix en francs CFA · Service au restaurant</span><span data-l="en">Prices in CFA francs · Served in the restaurant</span><span data-l="de">Preise in CFA-Franc · Serviert im Restaurant</span>
+    <div class="credit">Menu digital · <a href="https://innov-card.com/kanzudigital">Kanzu Digital</a></div></footer>
 </div>
 
 <div class="bar" id="bar"><button id="openCart"><span id="barCount"></span><span id="barTotal"></span></button></div>
@@ -127,7 +159,8 @@ function render(){
   document.body.className = lang;
   document.documentElement.lang = lang;
   [].forEach.call(document.querySelectorAll(".langs button"), function(b){ b.classList.toggle("on", b.dataset.g === lang); });
-  $("roomTag").textContent = room ? "· " + roomLabel() : "";
+  $("roomTag").textContent = room ? roomLabel() : "";
+  $("roomTag").style.display = room ? "" : "none";
   if (!MENU.length) return;
   var today = MENU.filter(function(d){ return /jour/i.test(d.categorie) && d.dispo; })[0];
   var cats = [], by = {};
@@ -136,22 +169,34 @@ function render(){
   var out = "";
   if (today) out += '<div class="today"><small>' + H(CARTE.tr(today, "categorie", lang)) + "</small><b>" + H(CARTE.tr(today, "plat", lang)) + "</b></div>";
   cats.forEach(function(c, i){
-    out += '<h2 id="c' + i + '">' + H(CARTE.tr(by[c][0], "categorie", lang)) + "</h2>";
+    out += '<div class="cathead" id="c' + i + '"><small>' + T("La carte", "Menu", "Speisekarte") + '</small><h2>' + H(CARTE.tr(by[c][0], "categorie", lang)) + '</h2><div class="orn"><i></i><span>◆</span><i></i></div></div>';
     if (by[c][0].accomp){
-      out += '<div class="sides">' + by[c].filter(function(d){ return d.dispo; }).map(function(d){ return H(CARTE.tr(d, "plat", lang)); }).join(" · ") +
-        "<br><span>" + T("Au choix avec chaque plat, sans supplément.", "One with each main course, no extra charge.", "Eine Beilage nach Wahl zu jedem Hauptgericht, ohne Aufpreis.") + "</span></div>";
+      out += '<div class="sides"><div class="pills">' + by[c].filter(function(d){ return d.dispo; }).map(function(d){ return "<b>" + H(CARTE.tr(d, "plat", lang)) + "</b>"; }).join("") +
+        "</div><p>" + T("Au choix avec chaque plat, sans supplément.", "One with each main course, no extra charge.", "Eine Beilage nach Wahl zu jedem Hauptgericht, ohne Aufpreis.") + "</p></div>";
       return;
     }
     by[c].forEach(function(d){
       var n = cart[d.id] || 0;
-      out += '<div class="dish' + (d.dispo ? "" : " off") + '"><div class="n"><b>' + H(CARTE.tr(d, "plat", lang)) + "</b><span>" + CARTE.fmt(d.prixNum) + "</span>" +
+      var sub = lang === "fr" ? (d.plat_en || "") : d.plat;   /* deuxième langue en petit, utile aux touristes */
+      if (sub === CARTE.tr(d, "plat", lang)) sub = "";
+      out += '<div class="dish' + (d.dispo ? "" : " off") + '"><div class="n"><b>' + H(CARTE.tr(d, "plat", lang)) + "</b>" + (sub ? "<i>" + H(sub) + "</i>" : "") + "<span>" + CARTE.fmt(d.prixNum) + "</span>" +
         (d.dispo ? "" : " <em>" + T("indisponible aujourd'hui", "not available today", "heute nicht verfügbar") + "</em>") + "</div>" +
         (d.dispo ? '<div class="qty">' + (n ? '<button data-m="' + d.id + '" aria-label="-">−</button><b>' + n + "</b>" : "") + '<button class="add" data-p="' + d.id + '" aria-label="+">+</button></div>' : "") + "</div>";
     });
   });
   $("list").innerHTML = out;
+  spy();
   renderCart();
 }
+
+/* Onglet de catégorie actif pendant le défilement */
+function spy(){
+  var heads = [].slice.call(document.querySelectorAll(".cathead")), cur = 0;
+  heads.forEach(function(h, i){ if (h.getBoundingClientRect().top < 120) cur = i; });
+  [].forEach.call(document.querySelectorAll(".cats a"), function(a, i){ a.classList.toggle("on", i === cur); if (i === cur && a.scrollIntoView && spy.last !== cur) { a.parentNode.scrollLeft = a.offsetLeft - 16; } });
+  spy.last = cur;
+}
+window.addEventListener("scroll", spy, { passive: true });
 
 function items(){ return MENU.filter(function(d){ return cart[d.id]; }); }
 function totalOf(){ return items().reduce(function(s, d){ return s + d.prixNum * cart[d.id]; }, 0); }
