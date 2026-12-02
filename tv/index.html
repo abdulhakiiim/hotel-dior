@@ -110,7 +110,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
       <li><span class="dot"></span><b data-l="fr">Départ</b><b data-l="en">Check-out</b><b data-l="de">Abreise</b><span data-l="fr">avant 12h</span><span data-l="en">before 12 PM</span><span data-l="de">bis 12 Uhr</span></li>
       <li><span class="dot"></span><b data-l="fr">Coucher du soleil</b><b data-l="en">Sunset</b><b data-l="de">Sonnenuntergang</b><span id="sunset">—</span></li>
     </ul>
-    <div class="qr" data-q="wifi"><div class="code"></div><b>Wi-Fi</b><span data-l="fr">Mot de passe</span><span data-l="en">Password</span><span data-l="de">Passwort</span><div class="pass" id="wifiPass"></div></div>
+    <div class="qr" data-q="wifi"><div class="code"></div><b>Wi-Fi</b><span id="wifiScan"><span data-l="fr">Scannez pour vous connecter</span><span data-l="en">Scan to connect</span><span data-l="de">Scannen zum Verbinden</span></span><span id="wifiNet" style="margin-top:.5rem"></span><span data-l="fr">Mot de passe</span><span data-l="en">Password</span><span data-l="de">Passwort</span><div class="pass" id="wifiPass"></div></div>
   </section>
 
   <!-- Restaurant -->
@@ -194,7 +194,7 @@ var q = new URLSearchParams(location.search);
 var room = q.get("ch") || q.get("room") || "";
 var tvCode = (q.get("tv") || "").toUpperCase();   // envoyé par l'appli Kanzu Accueil
 var guest = q.get("nom") || "";
-var ssid = q.get("wifi") || "";
+var ssid = q.get("wifi") || CARTE.wifiSsid || "";
 var lang = /^(en|de)$/.test(q.get("lang")) ? q.get("lang") : "fr";
 var T = function (fr, en, de) { return lang === "en" ? en : lang === "de" ? de : fr; };
 function $(id){ return document.getElementById(id); }
@@ -222,7 +222,13 @@ function qrText(kind){
 var MENU = [];
 function loadMenu(){
   CARTE.load("../menu/menu.csv", function (m){ MENU = m; renderMenu(); });
-  if (tvCode && !q.get("ch")) CARTE.loadRooms(function (map){ var r = map[tvCode] || ""; if (r !== room){ room = r; render(); } });
+  if (tvCode) CARTE.loadRooms(function (map){
+    var e = map[tvCode] || {}, changed = false;
+    if (!q.get("ch") && (e.chambre || "") !== room){ room = e.chambre || ""; changed = true; }
+    var w = q.get("wifi") || e.wifi || CARTE.wifiSsid || "";
+    if (w !== ssid){ ssid = w; changed = true; }
+    if (changed) render();
+  });
 }
 function renderMenu(){
   var H = CARTE.html;
@@ -248,6 +254,8 @@ function render(){
   $("tvCode").textContent = (!room && tvCode) ? "Code TV : " + tvCode : "";
   $("guest").textContent = guest ? " " + guest : "";
   $("wifiPass").textContent = CARTE.wifiPass;
+  $("wifiScan").style.display = ssid ? "" : "none";
+  $("wifiNet").textContent = ssid ? T("Réseau : ", "Network: ", "Netzwerk: ") + ssid : "";
   [].forEach.call(document.querySelectorAll(".qr"), function(b){
     var code = b.querySelector(".code"), t = qrText(b.dataset.q);
     qrInto(code, t); code.style.display = t ? "" : "none";

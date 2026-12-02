@@ -3,6 +3,7 @@ var CARTE = {
   sheetId: "1K8ZOb2GhahD2_tc8DQQ32RRB3eHydG0vZIlMG4GWNug",
   wa: "221784685343",            // WhatsApp de la réception (à confirmer)
   wifiPass: "Diorhotel96",
+  wifiSsid: "",                  // réseau par défaut si la chambre n'en a pas dans l'onglet Chambres
   base: "https://abdulhakiiim.github.io/hotel-dior/"
 };
 
@@ -64,7 +65,7 @@ CARTE.loadRooms = function (done) {
     .then(function (r) { if (!r.ok) throw 0; return r.text(); })
     .then(function (t) {
       var map = {};
-      CARTE.parseCsvRaw(t).forEach(function (o) { if (o.code_tv && o.chambre) map[o.code_tv.trim().toUpperCase()] = o.chambre.trim(); });
+      CARTE.parseCsvRaw(t).forEach(function (o) { if (o.code_tv) map[o.code_tv.trim().toUpperCase()] = { chambre: (o.chambre || "").trim(), wifi: (o.wifi || "").trim() }; });
       done(map);
     }).catch(function () { done({}); });
 };
