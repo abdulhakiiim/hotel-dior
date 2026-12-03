@@ -201,6 +201,15 @@ var tvCode = (q.get("tv") || "").toUpperCase();   // envoyé par l'appli Kanzu A
 var guest = q.get("nom") || "";
 var ssid = q.get("wifi") || CARTE.wifiSsid || "";
 var lang = /^(en|de)$/.test(q.get("lang")) ? q.get("lang") : "fr";
+/* Mémoire de la TV : une fois ouverte avec ?ch=…, l'adresse courte /tv suffit ensuite (page de démarrage du navigateur LG/Samsung) */
+try {
+  if (q.get("ch")) localStorage.setItem("kanzu_tv", JSON.stringify({ ch: room, wifi: q.get("wifi") || "" }));
+  else if (!tvCode) {
+    var mem = JSON.parse(localStorage.getItem("kanzu_tv") || "{}");
+    if (mem.ch) room = mem.ch;
+    if (!q.get("wifi") && mem.wifi) ssid = mem.wifi;
+  }
+} catch (e) {}
 var T = function (fr, en, de) { return lang === "en" ? en : lang === "de" ? de : fr; };
 function $(id){ return document.getElementById(id); }
 function wa(fr, en, de){
