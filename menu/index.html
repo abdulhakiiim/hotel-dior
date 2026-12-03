@@ -20,9 +20,15 @@ button{font:inherit}
 .langs{display:flex;gap:4px;flex:none}
 .langs button{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:18px;padding:4px 10px;font-weight:700;font-size:13px;cursor:pointer}
 .langs button.on{background:var(--terre);border-color:var(--terre);color:#fff}
-.hero{position:relative;height:210px;background:var(--terre) center/cover no-repeat;color:#fff;display:flex;align-items:flex-end}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,20,14,.05) 20%,rgba(31,20,14,.78))}
-.hero .in{position:relative;z-index:1;padding:0 18px 18px;width:100%;max-width:640px;margin:0 auto}
+.hero{position:relative;height:250px;overflow:hidden;background:var(--terre) center/cover no-repeat;color:#fff;display:flex;align-items:flex-end}
+.slides{position:absolute;inset:0}
+.slides i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s ease}
+.slides i.on{opacity:1}
+.dots{position:absolute;top:12px;right:14px;z-index:2;display:flex;gap:6px}
+.dots b{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
+.dots b.on{background:#fff}
+.hero::after{z-index:1;content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,20,14,.05) 20%,rgba(31,20,14,.78))}
+.hero .in{position:relative;z-index:2;padding:0 18px 18px;width:100%;max-width:640px;margin:0 auto}
 .hero small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;opacity:.95}
 .hero h1{font:700 40px/1 "Cormorant Garamond",Georgia,serif;margin:4px 0 6px}
 .hero p{margin:0;font-size:15px;opacity:.95}
@@ -93,7 +99,8 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
   <img src="https://www.hotel-dior-senegal.com/local/cache-vignettes/L399xH81/hotel-dior-a6bd1.png" alt="Hôtel Dior" onerror="this.outerHTML='&lt;span class=fallback&gt;Hôtel Dior&lt;/span&gt;'">
   <div class="langs"><button data-g="fr">FR</button><button data-g="en">EN</button><button data-g="de">DE</button></div>
 </div>
-<header class="hero" style="background-image:url('https://www.hotel-dior-senegal.com/local/cache-gd2/dc/60b016b84a5a8074edf07e8d2fd192.jpg')">
+<header class="hero" id="hero">
+  <div class="slides" id="slides"></div><div class="dots" id="dots"></div>
   <div class="in">
     <small><span data-l="fr">Menu de la semaine</span><span data-l="en">This week's menu</span><span data-l="de">Menü der Woche</span></small>
     <h1>Restaurant & bar</h1>
@@ -268,6 +275,27 @@ $("send").onclick = function(){
 
 render();
 CARTE.load("menu.csv", function(m){ MENU = m; render(); });
+</script>
+<script>
+/* Carrousel de photos de l'en-tête : défilement auto toutes les 4 s, glisser du doigt ou toucher un point */
+(function(){
+  var P = ["resto-piscine","diner-terrasse","ananas","bar","resto-baies","piscine-soir"].map(function(n){ return "../img/" + n + ".jpg"; });
+  var S = document.getElementById("slides"), D = document.getElementById("dots"), i = 0, t;
+  P.forEach(function(u, k){
+    var e = document.createElement("i"); e.style.backgroundImage = "url('" + u + "')"; if (!k) e.className = "on"; S.appendChild(e);
+    var d = document.createElement("b"); if (!k) d.className = "on"; d.onclick = function(){ go(k); }; D.appendChild(d);
+  });
+  function go(k){
+    i = (k + P.length) % P.length;
+    [].forEach.call(S.children, function(e, n){ e.className = n === i ? "on" : ""; });
+    [].forEach.call(D.children, function(e, n){ e.className = n === i ? "on" : ""; });
+    clearInterval(t); t = setInterval(function(){ go(i + 1); }, 4000);
+  }
+  var x0 = null, H = document.getElementById("hero");
+  H.addEventListener("touchstart", function(e){ x0 = e.touches[0].clientX; }, { passive: true });
+  H.addEventListener("touchend", function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
+  go(0);
+})();
 </script>
 </body>
 </html>
