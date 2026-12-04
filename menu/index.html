@@ -279,7 +279,7 @@ CARTE.load("menu.csv", function(m){ MENU = m; render(); });
 <script>
 /* Carrousel de photos de l'en-tête : défilement auto toutes les 4 s, glisser du doigt ou toucher un point */
 (function(){
-  var P = ["resto-piscine","diner-terrasse","ananas","bar","resto-baies","piscine-soir"].map(function(n){ return "../img/" + n + ".jpg"; });
+  var P = ["resto-piscine","diner-terrasse","ananas","bar","resto-baies","piscine-soir"].map(function(n){ return "../img/" + n + ".webp"; });
   var S = document.getElementById("slides"), D = document.getElementById("dots"), i = 0, t;
   P.forEach(function(u, k){
     var e = document.createElement("i"); e.style.backgroundImage = "url('" + u + "')"; if (!k) e.className = "on"; S.appendChild(e);

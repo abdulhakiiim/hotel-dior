@@ -104,7 +104,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
 
 <main>
   <!-- Accueil -->
-  <section id="home" class="on" data-photo="../img/piscine-jour.jpg|../img/entree-soir.jpg|../img/piscine-soir.jpg">
+  <section id="home" class="on" data-photo="../img/tv/piscine-jour.webp|../img/tv/entree-soir.webp|../img/tv/piscine-soir.webp">
     <div class="room" id="roomLbl"></div>
     <h1><span data-l="fr">Bienvenue</span><span data-l="en">Welcome</span><span data-l="de">Willkommen</span><em id="guest"></em></h1>
     <p class="lead" data-l="fr">Entre le fleuve et l'océan, toute l'équipe de l'Hôtel Dior vous souhaite un excellent séjour.</p>
@@ -120,7 +120,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
   </section>
 
   <!-- Restaurant -->
-  <section id="resto" data-photo="../img/resto-piscine.jpg|../img/diner-terrasse.jpg|../img/ananas.jpg|../img/bar.jpg">
+  <section id="resto" data-photo="../img/tv/resto-piscine.webp|../img/tv/diner-terrasse.webp|../img/tv/ananas.webp|../img/tv/bar.webp">
     <div class="room" data-l="fr">Menu de la semaine</div><div class="room" data-l="en">This week's menu</div><div class="room" data-l="de">Menü der Woche</div>
     <h2>Restaurant & bar</h2>
     <div class="today" id="today"></div>
@@ -129,7 +129,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
   </section>
 
   <!-- Services -->
-  <section id="services" data-photo="../img/accueil.jpg|../img/patio-salon.jpg|../img/patio.jpg">
+  <section id="services" data-photo="../img/tv/accueil.webp|../img/tv/patio-salon.webp|../img/tv/patio.webp">
     <div class="room" data-l="fr">À votre service</div><div class="room" data-l="en">At your service</div><div class="room" data-l="de">Zu Ihren Diensten</div>
     <h2 data-l="fr">Services de l'hôtel</h2><h2 data-l="en">Hotel services</h2><h2 data-l="de">Hotelservice</h2>
     <ul class="list">
@@ -144,7 +144,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
   </section>
 
   <!-- Excursions -->
-  <section id="trips" data-photo="https://www.hotel-dior-senegal.com/local/cache-gd2/df/7f7aa830e59b820a53e56984f6dc7b.jpg">
+  <section id="trips" data-photo="../img/tv/coucher.webp|../img/tv/piscine-soir.webp">
     <div class="room" data-l="fr">À découvrir</div><div class="room" data-l="en">To discover</div><div class="room" data-l="de">Zu entdecken</div>
     <h2 data-l="fr en">Excursions</h2><h2 data-l="de">Ausflüge</h2>
     <ul class="list">
@@ -159,7 +159,7 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
   </section>
 
   <!-- Infos -->
-  <section id="info" data-photo="../img/entree.jpg|../img/palmiers.jpg">
+  <section id="info" data-photo="../img/tv/entree.webp|../img/tv/palmiers.webp">
     <div class="room" data-l="fr">Bon à savoir</div><div class="room" data-l="en">Good to know</div><div class="room" data-l="de">Gut zu wissen</div>
     <h2 data-l="fr">Infos pratiques</h2><h2 data-l="en">Practical info</h2><h2 data-l="de">Praktische Infos</h2>
     <ul class="list">
@@ -305,8 +305,13 @@ var idx = 0;
 /* Photos : plusieurs par section (séparées par |), fondu enchaîné toutes les 7 s */
 var PH = { list: [], i: 0, layer: 0, timer: null };
 function photoShow(url){
-  var L = $("photo").getElementsByTagName("i"), a = L[PH.layer], b = L[1 - PH.layer];
-  b.style.backgroundImage = "url('" + url + "')"; b.className = "on"; a.className = ""; PH.layer = 1 - PH.layer;
+  var img = new Image();
+  img.onload = img.onerror = function(){   /* fondu seulement une fois la photo chargée */
+    if (PH.list[PH.i] !== url) return;
+    var L = $("photo").getElementsByTagName("i"), a = L[PH.layer], b = L[1 - PH.layer];
+    b.style.backgroundImage = "url('" + url + "')"; b.className = "on"; a.className = ""; PH.layer = 1 - PH.layer;
+  };
+  img.src = url;
 }
 function setPhoto(id){
   var s = $(id); if (!s || !s.dataset.photo) return;
@@ -360,7 +365,13 @@ document.addEventListener("keydown", function(e){
 var idle;
 function resetIdle(){ clearTimeout(idle); idle = setTimeout(function(){ focusNav(0); open("home"); }, 180000); }
 
-[].forEach.call(document.querySelectorAll("section"), function(s){ (s.dataset.photo || "").split("|").forEach(function(u){ if (u){ var i = new Image(); i.src = u; } }); });
+/* Préchargement des autres photos une par une, après l'affichage de la première (Wi-Fi lent) */
+(function(){
+  var q = [];
+  [].forEach.call(document.querySelectorAll("section"), function(s){ (s.dataset.photo || "").split("|").forEach(function(u){ if (u && q.indexOf(u) < 0) q.push(u); }); });
+  function next(){ var u = q.shift(); if (!u) return; var i = new Image(); i.onload = i.onerror = next; i.src = u; }
+  setTimeout(next, 4000);
+})();
 
 render(); loadMenu(); setPhoto("home"); focusNav(0); resetIdle();
 </script>
