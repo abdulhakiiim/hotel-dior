@@ -389,6 +389,19 @@ function resetIdle(){ clearTimeout(idle); idle = setTimeout(function(){ focusNav
   setTimeout(next, 4000);
 })();
 
+/* Mise à jour automatique : si une nouvelle version de la page est publiée, la TV se recharge d'elle-même (hors navigation en cours) */
+(function(){
+  var cur = null;
+  function check(){
+    fetch("../version.txt?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : null; }).then(function(v){
+      if (!v) return; v = v.trim();
+      if (cur === null) { cur = v; return; }
+      if (v !== cur && document.activeElement === navs[0] && !document.hidden) location.reload();
+      else if (v !== cur) cur = cur;   /* on réessaiera au prochain passage */
+    }).catch(function(){});
+  }
+  check(); setInterval(check, 10 * 60000);
+})();
 try { KZ.init({ client: "dior", app: "tv", device: tvCode || null, room: room || null, src: tvCode ? "appli" : "navigateur", lang: lang, section: "home" }); KZ._started = 1; } catch (e) {}
 render(); loadMenu(); setPhoto("home"); focusNav(0); resetIdle();
 /* Mémoire hors ligne : photos et page gardées sur la TV */
