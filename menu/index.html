@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="../carte.js"></script>
+<script src="../kanzu-stats.js"></script>
 <style>
 :root{--paper:#fbf8f3;--card:#fff;--ink:#1f140e;--muted:#4a3a2f;--terre:#9a3d20;--ocean:#17588a;--sun:#d95300;--line:#e3d6c5;--ok:#1b7a4a}
 *{box-sizing:border-box}
@@ -235,9 +236,9 @@ function renderCart(){
 
 document.addEventListener("click", function(e){
   var t = e.target.closest("button"); if (!t) return;
-  if (t.dataset.p){ cart[t.dataset.p] = (cart[t.dataset.p] || 0) + 1; render(); }
+  if (t.dataset.p){ cart[t.dataset.p] = (cart[t.dataset.p] || 0) + 1; render(); try { var dd = MENU.filter(function(m){ return String(m.id) === String(t.dataset.p); })[0]; KZ.track("add", { plat: dd && dd.plat, prix: dd && dd.prixNum }); } catch (e) {} }
   else if (t.dataset.m){ cart[t.dataset.m] = Math.max(0, (cart[t.dataset.m] || 0) - 1); if (!cart[t.dataset.m]) delete cart[t.dataset.m]; render(); }
-  else if (t.dataset.g){ lang = t.dataset.g; render(); }
+  else if (t.dataset.g){ lang = t.dataset.g; render(); try { KZ.set("lang", lang); KZ.track("lang", { lang: lang }); } catch (e) {} }
   else if (t.dataset.where){ where = t.dataset.where; renderCart(); }
 });
 $("openCart").onclick = function(){ $("sheet").classList.add("show"); };
@@ -270,6 +271,7 @@ $("send").onclick = function(){
     ($("name").value.trim() ? "\nNom : " + $("name").value.trim() : "") +
     ($("rem").value.trim() ? "\nRemarque : " + $("rem").value.trim() : "") +
     (lang !== "fr" ? "\nLangue du client : " + (lang === "en" ? "anglais" : "allemand") : "");
+  try { KZ.track("order", { total: totalOf(), articles: items().reduce(function(n, d){ return n + cart[d.id]; }, 0), plats: items().map(function(d){ return d.plat; }), mode: where }); } catch (e) {}
   location.href = "https://wa.me/" + CARTE.wa + "?text=" + encodeURIComponent(msg);
 };
 
@@ -297,6 +299,7 @@ CARTE.load("menu.csv", function(m){ MENU = m; render(); });
   go(0);
 })();
 </script>
+<script>try { KZ.init({ client: "dior", app: "menu", room: room || null, src: room ? "tv" : (table ? "table" : "carte"), lang: lang }); } catch (e) {}</script>
 <script>try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }); } catch (e) {}</script>
 </body>
 </html>

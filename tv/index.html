@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="qrcode.js"></script>
 <script src="../carte.js"></script>
+<script src="../kanzu-stats.js"></script>
 <style>
 /* Base 1920×1080 : 1rem = 20 px en Full HD, proportionnel ailleurs */
 html{font-size:calc(100vw / 96)}
@@ -265,6 +266,7 @@ function renderMenu(){
 }
 
 function render(){
+  try { if (window.KZ && KZ.set) KZ.set("room", room || null); } catch (e) {}
   document.body.className = lang;
   document.documentElement.lang = lang;
   $("roomLbl").textContent = room ? (/^\d+$/.test(room) ? T("Chambre ", "Room ", "Zimmer ") + room : room) : "Hôtel Dior · Saint-Louis";
@@ -313,8 +315,8 @@ function loadImg(key, cb, tries){
   tries = tries || 0;
   var src = tries >= 3 ? key.replace(/\.webp$/, ".jpg") : key;
   var img = new Image();
-  img.onload = function(){ LOADED[key] = src; cb && cb(key); };
-  img.onerror = function(){ if (tries < 6) setTimeout(function(){ loadImg(key, cb, tries + 1); }, 3000 + tries * 2000); else cb && cb(key, true); };
+  img.onload = function(){ LOADED[key] = src; if (!window._kzPerf){ window._kzPerf = 1; try { KZ.track("perf", { premiere_photo_ms: Math.round(performance.now()), essais: tries }); } catch (e) {} } cb && cb(key); };
+  img.onerror = function(){ if (tries < 6) setTimeout(function(){ loadImg(key, cb, tries + 1); }, 3000 + tries * 2000); else { try { KZ.track("error", { photo: key }); } catch (e) {} cb && cb(key, true); } };
   img.src = src + (tries ? (src.indexOf("?") < 0 ? "?" : "&") + "r=" + tries : "");
 }
 function showLayer(u){
@@ -333,7 +335,8 @@ function setPhoto(id){
   if (PH.list.length > 1) PH.timer = setInterval(function(){ PH.i = (PH.i + 1) % PH.list.length; photoShow(PH.list[PH.i]); }, 7000);
 }
 function open(name){
-  if (name.indexOf("lang:") === 0){ lang = name.slice(5); render(); return; }
+  if (name.indexOf("lang:") === 0){ lang = name.slice(5); render(); try { KZ.set("lang", lang); KZ.track("lang", { lang: lang }); } catch (e) {} return; }
+  try { if (window.KZ && name !== KZ._sec){ KZ._sec = name; KZ.set("section", name); if (KZ._started) KZ.track("section", { section: name }); } } catch (e) {}
   navs.forEach(function(n){ n.classList.toggle("on", n.dataset.s === name); });
   [].forEach.call(document.querySelectorAll("section"), function(s){ s.classList.toggle("on", s.id === name); });
   setPhoto(name);
@@ -386,6 +389,7 @@ function resetIdle(){ clearTimeout(idle); idle = setTimeout(function(){ focusNav
   setTimeout(next, 4000);
 })();
 
+try { KZ.init({ client: "dior", app: "tv", device: tvCode || null, room: room || null, src: tvCode ? "appli" : "navigateur", lang: lang, section: "home" }); KZ._started = 1; } catch (e) {}
 render(); loadMenu(); setPhoto("home"); focusNav(0); resetIdle();
 /* Mémoire hors ligne : photos et page gardées sur la TV */
 try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }); } catch (e) {}
