@@ -299,7 +299,7 @@ CARTE.load("menu.csv", function(m){ MENU = m; render(); });
   go(0);
 })();
 </script>
-<script>try { KZ.init({ client: "dior", app: "menu", room: room || null, src: room ? "tv" : (table ? "table" : "carte"), lang: lang }); } catch (e) {}</script>
+<script>try { KZ.init({ client: "dior", app: "menu", room: room || null, src: room ? "tv" : (table ? "table" : (q.get("c") ? "carte-" + q.get("c").slice(0, 10) : "carte")), lang: lang }); } catch (e) {}</script>
 <script>try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }); } catch (e) {}</script>
 </body>
 </html>
