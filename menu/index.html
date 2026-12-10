@@ -62,8 +62,20 @@ h2{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--terre);marg
 .sides .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .sides .pills b{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:7px 14px;font-weight:600}
 .sides p{color:var(--muted);font-size:14px;margin:10px 0 0}
-.line select{display:block;margin-top:6px;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;background:#fff;color:var(--ink)}
-.line select.miss{border-color:#b3261e}
+.dish .acc{display:block;margin-top:5px;font-size:13px;color:var(--ok);font-weight:700}
+.line{align-items:center}
+.line .ln{flex:1;min-width:0}
+.line .ln small{display:block;color:var(--ok);font-weight:700;font-size:14px;margin-top:2px}
+.line .ln small.no{color:var(--muted);font-weight:600}
+.line .qty button{width:32px;height:32px;font-size:19px}
+.pick .panel h3{margin-bottom:2px}
+.pick .lead{color:var(--muted);margin:0 0 14px;font-size:15px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px 10px;font:700 17px "Source Sans 3",sans-serif;color:var(--ink);cursor:pointer;min-height:64px}
+.opts button:active{border-color:var(--terre);background:#fbeee8}
+.nosides{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:15px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;transition:all .25s;z-index:30;max-width:88vw;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .qty{display:flex;align-items:center;gap:8px;flex:none}
 .qty button{width:38px;height:38px;border-radius:50%;border:2px solid var(--terre);background:#fff;color:var(--terre);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
 .qty button.add{background:var(--terre);color:#fff}
@@ -124,6 +136,16 @@ body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.d
 
 <div class="bar" id="bar"><button id="openCart"><span id="barCount"></span><span id="barTotal"></span></button></div>
 
+<div class="sheet pick" id="pick">
+  <div class="panel">
+    <h3><span id="pickName"></span><button id="closePick" aria-label="Fermer">×</button></h3>
+    <p class="lead"><span data-l="fr">Choisissez votre accompagnement, inclus dans le prix :</span><span data-l="en">Choose your side dish, included in the price:</span><span data-l="de">Wählen Sie Ihre Beilage, im Preis inbegriffen:</span></p>
+    <div class="opts" id="pickOpts"></div>
+    <button class="nosides" id="pickNone"><span data-l="fr">Sans accompagnement</span><span data-l="en">No side dish</span><span data-l="de">Ohne Beilage</span></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <div class="sheet" id="sheet">
   <div class="panel">
     <h3><span data-l="fr">Ma commande</span><span data-l="en">My order</span><span data-l="de">Meine Bestellung</span><button id="closeCart" aria-label="Fermer">×</button></h3>
@@ -157,7 +179,7 @@ var room = q.get("ch") || q.get("room") || "";
 var table = q.get("table") || "";
 var where = table ? "table" : "later";
 var ARR = [15, 30, 45, 60];
-var MENU = [], cart = {}, side = {};
+var MENU = [], cart = {}, added = [], pickFor = null;   /* panier : clé = plat ou plat|accompagnement (0 = sans) */
 function roomLabel(){ return /^\d+$/.test(room) ? T("Chambre ", "Room ", "Zimmer ") + room : room; }
 var T = function (fr, en, de) { return lang === "en" ? en : lang === "de" ? de : fr; };
 function $(id){ return document.getElementById(id); }
@@ -187,7 +209,9 @@ function render(){
       var n = cart[d.id] || 0;
       var sub = lang === "fr" ? (d.plat_en || "") : d.plat;   /* deuxième langue en petit, utile aux touristes */
       if (sub === CARTE.tr(d, "plat", lang)) sub = "";
-      out += '<div class="dish' + (d.dispo ? "" : " off") + '"><div class="n"><b>' + H(CARTE.tr(d, "plat", lang)) + "</b>" + (sub ? "<i>" + H(sub) + "</i>" : "") + "<span>" + CARTE.fmt(d.prixNum) + "</span>" +
+      n = dishCount(d.id);
+      var acc = d.besoinAccomp && sidesList().length ? '<small class="acc">' + T("+ accompagnement au choix inclus", "+ side dish of your choice included", "+ Beilage nach Wahl inklusive") + "</small>" : "";
+      out += '<div class="dish' + (d.dispo ? "" : " off") + '"><div class="n"><b>' + H(CARTE.tr(d, "plat", lang)) + "</b>" + (sub ? "<i>" + H(sub) + "</i>" : "") + "<span>" + CARTE.fmt(d.prixNum) + "</span>" + acc +
         (d.dispo ? "" : " <em>" + T("indisponible aujourd'hui", "not available today", "heute nicht verfügbar") + "</em>") + "</div>" +
         (d.dispo ? '<div class="qty">' + (n ? '<button data-m="' + d.id + '" aria-label="-">−</button><b>' + n + "</b>" : "") + '<button class="add" data-p="' + d.id + '" aria-label="+">+</button></div>' : "") + "</div>";
     });
@@ -206,21 +230,41 @@ function spy(){
 }
 window.addEventListener("scroll", spy, { passive: true });
 
-function items(){ return MENU.filter(function(d){ return cart[d.id]; }); }
-function totalOf(){ return items().reduce(function(s, d){ return s + d.prixNum * cart[d.id]; }, 0); }
+function byId(id){ return MENU.filter(function(m){ return String(m.id) === String(id); })[0]; }
+function sidesList(){ return MENU.filter(function(d){ return d.accomp && d.dispo; }); }
+function dishCount(id){ var n = 0; Object.keys(cart).forEach(function(k){ if (k.split("|")[0] === String(id)) n += cart[k]; }); return n; }
+function items(){
+  return Object.keys(cart).map(function(k){
+    var p = k.split("|"), d = byId(p[0]);
+    return d ? { k: k, d: d, n: cart[k], s: p[1] && p[1] !== "0" ? byId(p[1]) : null, none: p[1] === "0" } : null;
+  }).filter(function(x){ return x; });
+}
+function totalOf(){ return items().reduce(function(s, l){ return s + l.d.prixNum * l.n; }, 0); }
+function addKey(k){ cart[k] = (cart[k] || 0) + 1; added.push(k); }
+function removeKey(k){ if (!cart[k]) return; cart[k]--; if (!cart[k]) delete cart[k]; var i = added.lastIndexOf(k); if (i >= 0) added.splice(i, 1); }
+function toast(t){ var e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(function(){ e.classList.remove("show"); }, 1800); }
+function openPick(d){
+  pickFor = d;
+  $("pickName").textContent = CARTE.tr(d, "plat", lang);
+  $("pickOpts").innerHTML = sidesList().map(function(x){ return '<button data-side="' + x.id + '">' + H(CARTE.tr(x, "plat", lang)) + "</button>"; }).join("");
+  $("pick").classList.add("show");
+}
+function chooseSide(sid){
+  var d = pickFor; if (!d) return;
+  addKey(d.id + "|" + sid); $("pick").classList.remove("show"); pickFor = null; render();
+  var x = sid !== "0" ? byId(sid) : null;
+  toast(T("Ajouté : ", "Added: ", "Hinzugefügt: ") + CARTE.tr(d, "plat", lang) + (x ? " + " + CARTE.tr(x, "plat", lang) : ""));
+  try { KZ.track("add", { plat: d.plat, prix: d.prixNum, accomp: x ? x.plat : (sid === "0" ? "sans" : null) }); } catch (e) {}
+}
 function renderCart(){
-  var its = items(), count = its.reduce(function(s, d){ return s + cart[d.id]; }, 0), tot = totalOf();
+  var its = items(), count = its.reduce(function(s, l){ return s + l.n; }, 0), tot = totalOf();
   $("bar").classList.toggle("show", count > 0);
   $("barCount").textContent = T("Voir ma commande", "View my order", "Bestellung ansehen") + " (" + count + ")";
   $("barTotal").textContent = CARTE.fmt(tot);
-  var sides = MENU.filter(function(d){ return d.accomp && d.dispo; });
-  $("lines").innerHTML = its.map(function(d){
-    var sel = "";
-    if (d.besoinAccomp && sides.length){
-      sel = '<select data-side="' + d.id + '"><option value="">' + T("Accompagnement…", "Side dish…", "Beilage…") + "</option>" +
-        sides.map(function(x){ return '<option value="' + x.id + '"' + (String(side[d.id]) === String(x.id) ? " selected" : "") + ">" + H(CARTE.tr(x, "plat", lang)) + "</option>"; }).join("") + "</select>";
-    }
-    return '<div class="line"><span>' + cart[d.id] + " × " + H(CARTE.tr(d, "plat", lang)) + sel + "</span><b>" + CARTE.fmt(d.prixNum * cart[d.id]) + "</b></div>";
+  $("lines").innerHTML = its.map(function(l){
+    var sub = l.s ? "<small>" + T("avec ", "with ", "mit ") + H(CARTE.tr(l.s, "plat", lang)) + "</small>" : l.none ? '<small class="no">' + T("sans accompagnement", "no side dish", "ohne Beilage") + "</small>" : "";
+    return '<div class="line"><div class="ln">' + H(CARTE.tr(l.d, "plat", lang)) + sub + "<b style='display:block;margin-top:2px'>" + CARTE.fmt(l.d.prixNum * l.n) + "</b></div>" +
+      '<div class="qty"><button data-lm="' + l.k + '" aria-label="-">−</button><b>' + l.n + '</b><button class="add" data-lp="' + l.k + '" aria-label="+">+</button></div></div>';
   }).join("");
   $("total").textContent = CARTE.fmt(tot);
   [].forEach.call(document.querySelectorAll(".seg button"), function(b){ b.classList.toggle("on", b.dataset.where === where); });
@@ -236,24 +280,30 @@ function renderCart(){
 
 document.addEventListener("click", function(e){
   var t = e.target.closest("button"); if (!t) return;
-  if (t.dataset.p){ cart[t.dataset.p] = (cart[t.dataset.p] || 0) + 1; render(); try { var dd = MENU.filter(function(m){ return String(m.id) === String(t.dataset.p); })[0]; KZ.track("add", { plat: dd && dd.plat, prix: dd && dd.prixNum }); } catch (e) {} }
-  else if (t.dataset.m){ cart[t.dataset.m] = Math.max(0, (cart[t.dataset.m] || 0) - 1); if (!cart[t.dataset.m]) delete cart[t.dataset.m]; render(); }
+  if (t.dataset.p){
+    var dd = byId(t.dataset.p);
+    if (dd && dd.besoinAccomp && sidesList().length) { openPick(dd); return; }
+    addKey(String(t.dataset.p)); render(); toast(T("Ajouté : ", "Added: ", "Hinzugefügt: ") + CARTE.tr(dd, "plat", lang));
+    try { KZ.track("add", { plat: dd && dd.plat, prix: dd && dd.prixNum }); } catch (e) {}
+  }
+  else if (t.dataset.m){
+    for (var i = added.length - 1; i >= 0; i--) if (added[i].split("|")[0] === String(t.dataset.m)) { removeKey(added[i]); break; }
+    render();
+  }
+  else if (t.dataset.side !== undefined && pickFor){ chooseSide(t.dataset.side); }
+  else if (t.dataset.lp){ addKey(t.dataset.lp); render(); }
+  else if (t.dataset.lm){ removeKey(t.dataset.lm); render(); }
   else if (t.dataset.g){ lang = t.dataset.g; render(); try { KZ.set("lang", lang); KZ.track("lang", { lang: lang }); } catch (e) {} }
   else if (t.dataset.where){ where = t.dataset.where; renderCart(); }
 });
-$("openCart").onclick = function(){ $("sheet").classList.add("show"); };
+$("closePick").onclick = function(){ $("pick").classList.remove("show"); pickFor = null; };
+$("pickNone").onclick = function(){ chooseSide("0"); };
+$("pick").addEventListener("click", function(e){ if (e.target === $("pick")) { $("pick").classList.remove("show"); pickFor = null; } });
+$("openCart").onclick = function(){ $("toast").classList.remove("show"); $("sheet").classList.add("show"); };
 $("closeCart").onclick = function(){ $("sheet").classList.remove("show"); };
 $("sheet").addEventListener("click", function(e){ if (e.target === $("sheet")) $("sheet").classList.remove("show"); });
 
-document.addEventListener("change", function(e){
-  if (e.target.dataset && e.target.dataset.side !== undefined){ side[e.target.dataset.side] = e.target.value; e.target.classList.remove("miss"); }
-});
-function sideName(d){ var x = MENU.filter(function(m){ return String(m.id) === String(side[d.id]); })[0]; return x ? x.plat : ""; }
-
 $("send").onclick = function(){
-  var missing = [].filter.call(document.querySelectorAll("select[data-side]"), function(s){ return !s.value; });
-  missing.forEach(function(s){ s.classList.add("miss"); });
-  if (missing.length){ missing[0].focus(); return; }
   var chambre = room || $("roomIn").value.trim();
 
   /* Message toujours en français pour la réception. Service au restaurant uniquement. */
@@ -266,12 +316,12 @@ $("send").onclick = function(){
   }
   var cl = chambre ? (/^\d+$/.test(chambre) ? "Chambre " + chambre : chambre) : "";
   var msg = "Nouvelle commande · Restaurant · " + dest + (cl ? "\nClient : " + cl : "") + "\n\n" +
-    items().map(function(d){ return cart[d.id] + " × " + d.plat + (sideName(d) ? ", avec " + sideName(d) : "") + " (" + CARTE.fmt(d.prixNum * cart[d.id]) + ")"; }).join("\n") +
+    items().map(function(l){ return l.n + " × " + l.d.plat + (l.s ? ", avec " + l.s.plat : l.none ? ", sans accompagnement" : "") + " (" + CARTE.fmt(l.d.prixNum * l.n) + ")"; }).join("\n") +
     "\n\nTotal : " + CARTE.fmt(totalOf()) +
     ($("name").value.trim() ? "\nNom : " + $("name").value.trim() : "") +
     ($("rem").value.trim() ? "\nRemarque : " + $("rem").value.trim() : "") +
     (lang !== "fr" ? "\nLangue du client : " + (lang === "en" ? "anglais" : "allemand") : "");
-  try { KZ.track("order", { total: totalOf(), articles: items().reduce(function(n, d){ return n + cart[d.id]; }, 0), plats: items().map(function(d){ return d.plat; }), mode: where }); } catch (e) {}
+  try { KZ.track("order", { total: totalOf(), articles: items().reduce(function(n, l){ return n + l.n; }, 0), plats: items().map(function(l){ return l.d.plat + (l.s ? " + " + l.s.plat : ""); }), mode: where }); } catch (e) {}
   location.href = "https://wa.me/" + CARTE.wa + "?text=" + encodeURIComponent(msg);
 };
 
