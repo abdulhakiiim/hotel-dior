@@ -10,6 +10,9 @@ import re, pathlib
 d = pathlib.Path(__file__).parent
 h = (d / "index.html").read_text()
 
+h = re.sub(r"<!--lite-->.*?<!--/lite-->\n?", "", h, flags=re.S)
+h = re.sub(r"<body[^>]*>", lambda m: m.group(0) + '<noscript><p style="position:fixed;top:40%;left:5%;font:40px Arial;color:#b00;z-index:99">JavaScript désactivé sur ce navigateur</p></noscript>', h, count=1)
+
 # 1. Polices Google et logo externe
 h = re.sub(r'<link rel="preconnect"[^>]*>\n?', "", h)
 h = re.sub(r'<link href="https://fonts.googleapis.com[^>]*>\n?', "", h)
