@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* Version légère Kanzu : compatibilité navigateurs anciens */
+window.KZ_LITE = 1;
+window.onerror = function(m, u, l){ try { var e = document.getElementById("kzErr"); if (!e){ e = document.createElement("div"); e.id = "kzErr"; e.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;background:#fff;color:#b00;font:14px Arial;padding:4px 8px;max-width:60%"; document.body.appendChild(e); } e.textContent += " [" + m + " · l." + l + "]"; } catch (x) {} };
+if (!window.URLSearchParams) window.URLSearchParams = function(s){ s = (s || "").replace(/^\?/, ""); this.get = function(k){ var a = s.split("&"); for (var i = 0; i < a.length; i++){ var p = a[i].split("="); if (decodeURIComponent(p[0]) === k) return decodeURIComponent((p[1] || "").replace(/\+/g, " ")); } return null; }; };
+if (!window.Promise) (function(){
+  function P(fn){ var st = 0, val, cbs = [], self = this;
+    function fin(s, v){ if (st) return; if (s === 1 && v && typeof v.then === "function"){ v.then(function(x){ fin(1, x); }, function(x){ fin(2, x); }); return; } st = s; val = v; setTimeout(function(){ for (var i = 0; i < cbs.length; i++) cbs[i](); }, 0); }
+    this.then = function(a, b){ return new P(function(res, rej){ function run(){ var f = st === 1 ? a : b; if (!f){ (st === 1 ? res : rej)(val); return; } try { res(f(val)); } catch (e) { rej(e); } } if (st) setTimeout(run, 0); else cbs.push(run); }); };
+    this["catch"] = function(b){ return self.then(null, b); };
+    try { fn(function(v){ fin(1, v); }, function(v){ fin(2, v); }); } catch (e) { fin(2, e); } }
+  P.resolve = function(v){ return new P(function(r){ r(v); }); };
+  P.reject = function(v){ return new P(function(r, j){ j(v); }); };
+  window.Promise = P; })();
+if (!window.fetch) window.fetch = function(url, o){ o = o || {}; return new Promise(function(res, rej){
+  var x = new XMLHttpRequest(); x.open(o.method || "GET", url, true); x.timeout = 20000;
+  if (o.headers) for (var k in o.headers) x.setRequestHeader(k, o.headers[k]);
+  x.onload = function(){ var t = x.responseText; res({ ok: x.status >= 200 && x.status < 300, status: x.status, text: function(){ return Promise.resolve(t); }, json: function(){ return Promise.resolve(JSON.parse(t)); } }); };
+  x.onerror = x.ontimeout = function(){ rej(new Error("reseau")); };
+  x.send(o.body || null); }); };
+(function(){ try { var d = document.createElement("i"); d.classList.toggle("a", false); if (d.classList.contains("a")) throw 0; } catch (e) {
+  if (window.DOMTokenList) { var t = DOMTokenList.prototype.toggle; DOMTokenList.prototype.toggle = function(c, f){ if (f === undefined) return t.call(this, c); if (f) this.add(c); else this.remove(c); return !!f; }; } } })();
+</script>
+<title>Hôtel Dior · Bienvenue</title>
+<script src="qrcode.js"></script>
+<script src="../carte.js"></script>
+<script src="../kanzu-stats.js"></script>
+<style>
+/* Base 1920×1080 : 1rem = 20 px en Full HD, proportionnel ailleurs */
+html{font-size:calc(100vw / 96)}
+:root{
+  --paper:#fbf8f3;
+  --ink:#1f140e;        /* texte principal, très foncé pour la lisibilité */
+  --muted:#4a3a2f;      /* texte secondaire, encore bien contrasté */
+  --terre:#9a3d20;      /* terre cuite, assombrie */
+  --ocean:#17588a;      /* bleu, assombri */
+  --sun:#d95300;
+  --line:#d9cbb8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#fbf8f3;color:#1f140e;font-family:Arial,sans-serif}
+
+/* Photo à droite, le texte reste toujours sur fond clair uni */
+.photo{position:fixed;top:0;right:0;bottom:0;width:46%;background:#d9cbb8 center/cover no-repeat}
+.photo i{position:absolute;top:0;right:0;bottom:0;left:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.6s ease}
+.photo i.on{opacity:1}
+.photo::after{z-index:1;content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,#fbf8f3 0%,rgba(251,248,243,0) 22%)}
+
+header{position:fixed;top:0;left:0;right:0;height:7.2rem;display:flex;align-items:center;justify-content:space-between;padding:0 3.2rem;z-index:2}
+.logo img{height:3.4rem;display:block}
+.logo span{font:700 2.6rem Georgia,serif;color:#9a3d20}
+.chip{background:#fff;border-radius:1.2rem;padding:.7rem 1.3rem;text-align:right;box-shadow:0 .2rem 1.2rem rgba(31,20,14,.18)}
+.chip .t{font-size:2.6rem;font-weight:700;line-height:1;color:#1f140e}
+.chip .d{font-size:1.1rem;color:#4a3a2f;margin-top:.2rem;font-weight:600}
+.chip .w{font-size:1.1rem;color:#17588a;font-weight:700;margin-top:.15rem}
+
+main{position:fixed;top:7.2rem;left:0;bottom:6.4rem;width:54%;padding:1.4rem 2rem 0 3.2rem;z-index:1;background:#fbf8f3}
+section{display:none;height:100%}
+section.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.room{font-size:1.2rem;letter-spacing:.16em;text-transform:uppercase;color:#17588a;font-weight:700}
+h1{font:700 5.2rem/0.95 Georgia,serif;color:#9a3d20;margin:.6rem 0 1rem}
+h1 em{font-style:italic;font-weight:600;color:#1f140e}
+h2{font:700 3.8rem/1 Georgia,serif;color:#9a3d20;margin:.4rem 0 1rem}
+p.lead{font-size:1.6rem;line-height:1.45;margin:0 0 1.4rem;max-width:46rem;color:#1f140e}
+.list{margin:0;padding:0;list-style:none;max-width:48rem}
+.list li{display:flex;align-items:baseline;gap:.8rem;padding:.7rem 0;border-bottom:1px solid #d9cbb8;font-size:1.5rem}
+.list li b{font-weight:700}
+.list li span{color:#4a3a2f;font-size:1.3rem;font-weight:600;margin-left:auto;text-align:right}
+.list li .dot{margin-left:0}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:#d95300;flex:none;transform:translateY(-.15rem)}
+
+.menu{columns:2;column-gap:2.4rem;max-width:48rem}
+.cat{break-inside:avoid;margin-bottom:1rem}
+.cat h3{font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:#17588a;margin:0 0 .3rem}
+.dish{display:flex;justify-content:space-between;gap:1rem;font-size:1.25rem;line-height:1.3;font-weight:600;padding:.28rem 0;border-bottom:1px dotted #d9cbb8}
+.dish.off{color:#8c7d72;text-decoration:line-through;font-weight:400}
+.dish i{font-style:normal;color:#9a3d20;font-weight:700;white-space:nowrap}
+#resto h2{font-size:3.2rem;margin:.2rem 0 .8rem}
+.cat h3{margin-bottom:.15rem}
+.side{font-size:1.25rem;font-weight:600;color:#1f140e;padding:.3rem 0}
+.today{background:#fff;border-left:.4rem solid #d95300;border-radius:.6rem;padding:.8rem 1.2rem;margin-bottom:1.2rem;max-width:48rem;box-shadow:0 .2rem 1rem rgba(31,20,14,.12)}
+.today small{display:block;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:#d95300;font-weight:700}
+.today b{font:700 2.1rem Georgia,serif}
+.today i{font-style:normal;color:#9a3d20;font-weight:700;float:right;font-size:1.5rem;margin-top:.4rem}
+
+/* Carte QR sur la photo */
+.qr{position:fixed;right:3.2rem;bottom:8.4rem;width:18rem;background:#fff;border-radius:1.4rem;padding:1.2rem;text-align:center;box-shadow:0 .6rem 2.4rem rgba(31,20,14,.35);z-index:2}
+.qr .code svg{width:12.6rem;height:12.6rem;display:block;margin:0 auto}
+.qr b{display:block;font-size:1.45rem;color:#17588a;margin-top:.6rem}
+.qr span{display:block;font-size:1.1rem;color:#4a3a2f;font-weight:600}
+.qr .pass{font-size:2rem;font-weight:700;color:#1f140e;letter-spacing:.04em;margin:.3rem 0}
+
+nav{position:fixed;left:0;right:0;bottom:0;height:6.4rem;background:#fff;border-top:2px solid #d9cbb8;display:flex;align-items:center;gap:.5rem;padding:0 2.4rem;z-index:3}
+.nav{all:unset;font-size:1.5rem;font-weight:700;color:#1f140e;padding:1rem 1.5rem;border-radius:999px;border:.2rem solid transparent;cursor:pointer;white-space:nowrap}
+.nav.on{background:#9a3d20;color:#fff}
+.nav:focus{outline:none;border-color:#d95300;background:#fff0e3;color:#1f140e}
+.nav.on:focus{background:#9a3d20;color:#fff;box-shadow:0 0 0 .28rem rgba(217,83,0,.5)}
+.nav.lg{font-size:1.3rem;padding:.9rem 1rem}
+.nav:hover{background:#fff0e3;border-color:#d95300}
+.nav.on:hover{background:#9a3d20}
+/* Barre de défilement automatique */
+#auto{position:fixed;left:0;bottom:6.4rem;height:.25rem;background:#d95300;width:0;z-index:4;opacity:.8}
+.nav.lg.cur{text-decoration:underline;text-underline-offset:.3rem}
+.sep{width:1px;height:2.6rem;background:#d9cbb8;margin:0 .4rem}
+.navright{margin-left:auto;font-size:1.1rem;color:#4a3a2f;font-weight:600;text-align:right;line-height:1.35}
+.navright b{color:#1f140e}
+
+body.fr [data-l]:not([data-l~="fr"]),body.en [data-l]:not([data-l~="en"]),body.de [data-l]:not([data-l~="de"]){display:none!important}
+</style>
+</head>
+<body class="fr">
+<div class="photo" id="photo"><i></i><i></i></div>
+
+<header>
+  <div class="logo"><span>Hôtel Dior</span></div>
+  <div class="chip"><div class="t" id="time">--:--</div><div class="d" id="date"></div><div class="w" id="weather"></div></div>
+</header>
+
+<main>
+  <!-- Accueil -->
+  <section id="home" class="on" data-photo="../img/tv/lite/piscine-jour.jpg|../img/tv/lite/entree-soir.jpg|../img/tv/lite/piscine-soir.jpg">
+    <div class="room" id="roomLbl"></div>
+    <h1><span data-l="fr">Bienvenue</span><span data-l="en">Welcome</span><span data-l="de">Willkommen</span><em id="guest"></em></h1>
+    <p class="lead" data-l="fr">Entre le fleuve et l'océan, toute l'équipe de l'Hôtel Dior vous souhaite un excellent séjour.</p>
+    <p class="lead" data-l="en">Between the river and the ocean, the whole Hôtel Dior team wishes you a wonderful stay.</p>
+    <p class="lead" data-l="de">Zwischen Fluss und Ozean wünscht Ihnen das ganze Team des Hôtel Dior einen wunderbaren Aufenthalt.</p>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Petit-déjeuner buffet</b><b data-l="en">Breakfast buffet</b><b data-l="de">Frühstücksbuffet</b><span data-l="fr">de 6h30 à 10h · inclus</span><span data-l="en">6:30 to 10 AM · included</span><span data-l="de">6:30 bis 10 Uhr · inklusive</span></li>
+      <li><span class="dot"></span><b data-l="fr">Piscine et plage privée</b><b data-l="en">Pool and private beach</b><b data-l="de">Pool und Privatstrand</b><span data-l="fr">accès libre</span><span data-l="en">open to guests</span><span data-l="de">für Gäste frei</span></li>
+      <li><span class="dot"></span><b data-l="fr">Départ</b><b data-l="en">Check-out</b><b data-l="de">Abreise</b><span data-l="fr">11h</span><span data-l="en">11 AM</span><span data-l="de">11 Uhr</span></li>
+      <li><span class="dot"></span><b data-l="fr">Coucher du soleil</b><b data-l="en">Sunset</b><b data-l="de">Sonnenuntergang</b><span id="sunset">—</span></li>
+    </ul>
+    <div class="qr" data-q="wifi"><div class="code"></div><b>Wi-Fi</b><span id="wifiScan"><span data-l="fr">Scannez pour vous connecter</span><span data-l="en">Scan to connect</span><span data-l="de">Scannen zum Verbinden</span></span><span id="wifiNet" style="margin-top:.5rem"></span><span data-l="fr">Mot de passe</span><span data-l="en">Password</span><span data-l="de">Passwort</span><div class="pass" id="wifiPass"></div></div>
+  </section>
+
+  <!-- Restaurant -->
+  <section id="resto" data-photo="../img/tv/lite/resto-piscine.jpg|../img/tv/lite/diner-terrasse.jpg|../img/tv/lite/ananas.jpg|../img/tv/lite/bar.jpg">
+    <div class="room" data-l="fr">Menu de la semaine</div><div class="room" data-l="en">This week's menu</div><div class="room" data-l="de">Menü der Woche</div>
+    <h2>Restaurant & bar</h2>
+    <div class="today" id="today"></div>
+    <div class="menu" id="menu"></div>
+    <div class="qr" data-q="resto"><div class="code"></div><b data-l="fr">Commander</b><b data-l="en">Order</b><b data-l="de">Bestellen</b><span data-l="fr">Commandez d'ici, servi au restaurant</span><span data-l="en">Order from here, served in the restaurant</span><span data-l="de">Hier bestellen, im Restaurant serviert</span></div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" data-photo="../img/tv/lite/accueil.jpg|../img/tv/lite/patio-salon.jpg|../img/tv/lite/patio.jpg">
+    <div class="room" data-l="fr">À votre service</div><div class="room" data-l="en">At your service</div><div class="room" data-l="de">Zu Ihren Diensten</div>
+    <h2 data-l="fr">Services de l'hôtel</h2><h2 data-l="en">Hotel services</h2><h2 data-l="de">Hotelservice</h2>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Ménage et serviettes</b><b data-l="en">Housekeeping and towels</b><b data-l="de">Zimmerreinigung und Handtücher</b><span data-l="fr">sur demande</span><span data-l="en">on request</span><span data-l="de">auf Anfrage</span></li>
+      <li><span class="dot"></span><b data-l="fr">Départ tardif</b><b data-l="en">Late check-out</b><b data-l="de">Später Check-out</b><span data-l="fr">selon disponibilité</span><span data-l="en">subject to availability</span><span data-l="de">nach Verfügbarkeit</span></li>
+      <li><span class="dot"></span><b data-l="fr">Transferts</b><b data-l="en">Transfers</b><b data-l="de">Transfers</b><span data-l="fr">aéroport, Dakar, centre-ville</span><span data-l="en">airport, Dakar, town</span><span data-l="de">Flughafen, Dakar, Stadt</span></li>
+      <li><span class="dot"></span><b data-l="fr">Séminaires et événements</b><b data-l="en">Meetings and events</b><b data-l="de">Seminare und Events</b><span data-l="fr">sur mesure</span><span data-l="en">tailor-made</span><span data-l="de">nach Maß</span></li>
+      <li><span class="dot"></span><b data-l="fr">Piscine</b><b data-l="en">Pool</b><b data-l="de">Pool</b><span data-l="fr">eau entre 20 et 30 °C</span><span data-l="en">water 20 to 30 °C</span><span data-l="de">Wasser 20 bis 30 °C</span></li>
+      <li><span class="dot"></span><b data-l="fr">Parking</b><b data-l="en">Parking</b><b data-l="de">Parkplatz</b><span data-l="fr">gratuit</span><span data-l="en">free</span><span data-l="de">kostenlos</span></li>
+    </ul>
+    <div class="qr" data-q="serv"><div class="code"></div><b data-l="fr">Faire une demande</b><b data-l="en">Make a request</b><b data-l="de">Anfrage senden</b><span data-l="fr">Réponse de la réception sur WhatsApp</span><span data-l="en">Front desk replies on WhatsApp</span><span data-l="de">Antwort der Rezeption per WhatsApp</span></div>
+  </section>
+
+  <!-- Excursions -->
+  <section id="trips" data-photo="../img/tv/lite/coucher.jpg|../img/tv/lite/piscine-soir.jpg">
+    <div class="room" data-l="fr">À découvrir</div><div class="room" data-l="en">To discover</div><div class="room" data-l="de">Zu entdecken</div>
+    <h2 data-l="fr en">Excursions</h2><h2 data-l="de">Ausflüge</h2>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Parc des oiseaux du Djoudj</b><b data-l="en">Djoudj bird park</b><b data-l="de">Vogelpark Djoudj</b><span data-l="fr">nov. à avril</span><span data-l="en">Nov to April</span><span data-l="de">Nov. bis April</span></li>
+      <li><span class="dot"></span><b data-l="fr">Pirogue, Langue de Barbarie</b><b data-l="en">Canoe, Langue de Barbarie</b><b data-l="de">Pirogenfahrt, Langue de Barbarie</b><span data-l="fr">mangrove et îles</span><span data-l="en">mangroves and islands</span><span data-l="de">Mangroven und Inseln</span></li>
+      <li><span class="dot"></span><b data-l="fr">L'île en calèche</b><b data-l="en">The island by carriage</b><b data-l="de">Die Insel mit der Kutsche</b><span data-l="fr">guide certifié</span><span data-l="en">certified guide</span><span data-l="de">zertifizierter Führer</span></li>
+      <li><span class="dot"></span><b data-l="fr">Quartier de Guet Ndar</b><b data-l="en">Guet Ndar district</b><b data-l="de">Fischerviertel Guet Ndar</b><span data-l="fr">retour des pirogues</span><span data-l="en">canoes return</span><span data-l="de">Rückkehr der Pirogen</span></li>
+      <li><span class="dot"></span><b data-l="fr">Croisière Bou El Mogdad</b><b data-l="en">Bou El Mogdad cruise</b><b data-l="de">Flusskreuzfahrt Bou El Mogdad</b><span data-l="fr">jusqu'à Podor</span><span data-l="en">up to Podor</span><span data-l="de">bis Podor</span></li>
+      <li><span class="dot"></span><b data-l="fr">Marchés de Sor et Ndar-Toute</b><b data-l="en">Sor and Ndar-Toute markets</b><b data-l="de">Märkte von Sor und Ndar-Toute</b><span data-l="fr">tissus, artisanat</span><span data-l="en">fabrics, crafts</span><span data-l="de">Stoffe, Kunsthandwerk</span></li>
+    </ul>
+    <div class="qr" data-q="trip"><div class="code"></div><b data-l="fr">Réserver</b><b data-l="en">Book</b><b data-l="de">Buchen</b><span data-l="fr">Auprès de la réception</span><span data-l="en">With the front desk</span><span data-l="de">Bei der Rezeption</span></div>
+  </section>
+
+  <!-- Infos -->
+  <section id="info" data-photo="../img/tv/lite/entree.jpg|../img/tv/lite/palmiers.jpg">
+    <div class="room" data-l="fr">Bon à savoir</div><div class="room" data-l="en">Good to know</div><div class="room" data-l="de">Gut zu wissen</div>
+    <h2 data-l="fr">Infos pratiques</h2><h2 data-l="en">Practical info</h2><h2 data-l="de">Praktische Infos</h2>
+    <ul class="list">
+      <li><span class="dot"></span><b data-l="fr">Arrivée</b><b data-l="en">Check-in</b><b data-l="de">Anreise</b><span data-l="fr">à partir de 13h30</span><span data-l="en">from 1:30 PM</span><span data-l="de">ab 13:30 Uhr</span></li>
+      <li><span class="dot"></span><b data-l="fr">Petit-déjeuner</b><b data-l="en">Breakfast</b><b data-l="de">Frühstück</b><span data-l="fr">de 6h30 à 10h</span><span data-l="en">6:30 to 10 AM</span><span data-l="de">6:30 bis 10 Uhr</span></li>
+      <li><span class="dot"></span><b data-l="fr">Départ</b><b data-l="en">Check-out</b><b data-l="de">Abreise</b><span data-l="fr">11h</span><span data-l="en">11 AM</span><span data-l="de">11 Uhr</span></li>
+      <li><span class="dot"></span><b data-l="fr">Réception</b><b data-l="en">Front desk</b><b data-l="de">Rezeption</b><span>33 961 31 18</span></li>
+      <li><span class="dot"></span><b data-l="fr">Urgences</b><b data-l="en">Emergencies</b><b data-l="de">Notfälle</b><span data-l="fr">Police 17 · Pompiers 18 · SAMU 1515</span><span data-l="en">Police 17 · Fire 18 · Ambulance 1515</span><span data-l="de">Polizei 17 · Feuerwehr 18 · Notarzt 1515</span></li>
+    </ul>
+    <p class="lead" style="margin-top:1.4rem" data-l="fr">Un beau séjour ? Votre avis aide d'autres voyageurs à nous trouver.</p>
+    <p class="lead" style="margin-top:1.4rem" data-l="en">Enjoyed your stay? Your review helps other travellers find us.</p>
+    <p class="lead" style="margin-top:1.4rem" data-l="de">Hat es Ihnen gefallen? Ihre Bewertung hilft anderen Reisenden, uns zu finden.</p>
+    <div class="qr" data-q="review"><div class="code"></div><b data-l="fr">Laisser un avis</b><b data-l="en">Leave a review</b><b data-l="de">Bewertung abgeben</b><span>Google</span></div>
+  </section>
+</main>
+
+<div id="tvCode" style="position:fixed;left:3.2rem;bottom:7rem;font-size:1rem;color:#4a3a2f;font-weight:600;z-index:2"></div>
+
+<div id="auto"></div>
+<nav id="nav">
+  <button class="nav on" data-s="home"><span data-l="fr">Accueil</span><span data-l="en">Welcome</span><span data-l="de">Willkommen</span></button>
+  <button class="nav" data-s="resto">Restaurant & bar</button>
+  <button class="nav" data-s="services">Services</button>
+  <button class="nav" data-s="trips"><span data-l="fr en">Excursions</span><span data-l="de">Ausflüge</span></button>
+  <button class="nav" data-s="info"><span data-l="fr">Infos</span><span data-l="en">Info</span><span data-l="de">Infos</span></button>
+  <span class="sep"></span>
+  <button class="nav lg" data-s="lang:fr">FR</button>
+  <button class="nav lg" data-s="lang:en">EN</button>
+  <button class="nav lg" data-s="lang:de">DE</button>
+  <div class="navright"><span data-l="fr">◀ ▶ télécommande · OK · Retour : télévision</span><span data-l="en">◀ ▶ remote · OK · Back: TV</span><span data-l="de">◀ ▶ Fernbedienung · OK · Zurück: Fernsehen</span><br><span data-l="fr">Réception</span><span data-l="en">Front desk</span><span data-l="de">Rezeption</span> <b>33 961 31 18</b></div>
+</nav>
+
+<script>
+/* Réglages possibles dans l'adresse de la TV : ?ch=12 (chambre), &lang=de, &wifi=NOM_DU_RESEAU (affiche aussi un QR Wi-Fi) */
+var CONFIG = {
+  lat: 15.9978, lng: -16.5103,
+  review: "https://maps.google.com/?cid=8437577842977840301"
+};
+var q = new URLSearchParams(location.search);
+var room = q.get("ch") || q.get("room") || "";
+var tvCode = (q.get("tv") || "").toUpperCase();   // envoyé par l'appli Kanzu Accueil
+var guest = q.get("nom") || "";
+var ssid = q.get("wifi") || CARTE.wifiSsid || "";
+var lang = /^(en|de)$/.test(q.get("lang")) ? q.get("lang") : "fr";
+/* Mémoire de la TV : une fois ouverte avec ?ch=…, l'adresse courte /tv suffit ensuite (page de démarrage du navigateur LG/Samsung) */
+try {
+  if (q.get("ch")) localStorage.setItem("kanzu_tv", JSON.stringify({ ch: room, wifi: q.get("wifi") || "" }));
+  else if (!tvCode) {
+    var mem = JSON.parse(localStorage.getItem("kanzu_tv") || "{}");
+    if (mem.ch) room = mem.ch;
+    if (!q.get("wifi") && mem.wifi) ssid = mem.wifi;
+  }
+} catch (e) {}
+var T = function (fr, en, de) { return lang === "en" ? en : lang === "de" ? de : fr; };
+function $(id){ return document.getElementById(id); }
+function wa(fr, en, de){
+  var r = room ? T(" (chambre " + room + ")", " (room " + room + ")", " (Zimmer " + room + ")") : "";
+  return "https://wa.me/" + CARTE.wa + "?text=" + encodeURIComponent(T(fr, en, de) + r);
+}
+function esc(s){ return s.replace(/([\\;,:"])/g, "\\$1"); }
+
+function qrInto(el, text){
+  if (!text){ el.innerHTML = ""; return; }
+  if (!window.qrcode){ el.textContent = text; return; }
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+  var c = qrcode(0, "M"); c.addData(text); c.make();
+  el.innerHTML = c.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+}
+function qrText(kind){
+  if (kind === "wifi") return ssid ? "WIFI:T:WPA;S:" + esc(ssid) + ";P:" + esc(CARTE.wifiPass) + ";;" : "";
+  if (kind === "resto") return CARTE.base + "menu/?lang=" + lang + (room ? "&ch=" + encodeURIComponent(room) : "");
+  if (kind === "serv") return wa("Bonjour, j'ai une demande :", "Hello, I have a request:", "Guten Tag, ich habe eine Anfrage:");
+  if (kind === "trip") return wa("Bonjour, je souhaite réserver une excursion :", "Hello, I'd like to book an excursion:", "Guten Tag, ich möchte einen Ausflug buchen:");
+  return CONFIG.review;
+}
+
+var MENU = [];
+function loadMenu(){
+  CARTE.load("../menu/menu.csv", function (m){ MENU = m; renderMenu(); });
+  if (tvCode) CARTE.loadRooms(function (map){
+    var e = map[tvCode] || {}, changed = false;
+    if (!q.get("ch") && (e.chambre || "") !== room){ room = e.chambre || ""; changed = true; }
+    var w = q.get("wifi") || e.wifi || CARTE.wifiSsid || "";
+    if (w !== ssid){ ssid = w; changed = true; }
+    if (changed) render();
+  });
+}
+function renderMenu(){
+  var H = CARTE.html;
+  var today = MENU.filter(function(d){ return /jour/i.test(d.categorie) && d.dispo; })[0];
+  $("today").style.display = today ? "" : "none";
+  if (today) $("today").innerHTML = "<small>" + H(CARTE.tr(today, "categorie", lang)) + "</small><i>" + CARTE.fmt(today.prixNum) + "</i><b>" + H(CARTE.tr(today, "plat", lang)) + "</b>";
+  var cats = [], by = {};
+  MENU.forEach(function(d){ if (/jour/i.test(d.categorie)) return; if (!by[d.categorie]){ by[d.categorie] = []; cats.push(d.categorie); } by[d.categorie].push(d); });
+  $("menu").innerHTML = cats.map(function(c){
+    if (by[c][0].accomp) return '<div class="cat"><h3>' + H(CARTE.tr(by[c][0], "categorie", lang)) + '</h3><div class="side">' +
+      by[c].filter(function(d){ return d.dispo; }).map(function(d){ return H(CARTE.tr(d, "plat", lang)); }).join(" · ") +
+      " <span style=\"color:#4a3a2f\">(" + T("au choix", "your choice", "nach Wahl") + ")</span></div></div>";
+    return '<div class="cat"><h3>' + H(CARTE.tr(by[c][0], "categorie", lang)) + "</h3>" + by[c].map(function(d){
+      return '<div class="dish' + (d.dispo ? "" : " off") + '"><span>' + H(CARTE.tr(d, "plat", lang)) + "</span><i>" + CARTE.fmt(d.prixNum) + "</i></div>";
+    }).join("") + "</div>";
+  }).join("");
+}
+
+function render(){
+  try { if (window.KZ && KZ.set) KZ.set("room", room || null); } catch (e) {}
+  document.body.className = lang;
+  document.documentElement.lang = lang;
+  $("roomLbl").textContent = room ? (/^\d+$/.test(room) ? T("Chambre ", "Room ", "Zimmer ") + room : room) : "Hôtel Dior · Saint-Louis";
+  $("tvCode").textContent = (!room && tvCode) ? "Code TV : " + tvCode : "";
+  $("guest").textContent = guest ? " " + guest : "";
+  $("wifiPass").textContent = CARTE.wifiPass;
+  $("wifiScan").style.display = ssid ? "" : "none";
+  $("wifiNet").textContent = ssid ? T("Réseau : ", "Network: ", "Netzwerk: ") + ssid : "";
+  [].forEach.call(document.querySelectorAll(".qr"), function(b){
+    var code = b.querySelector(".code"), t = qrText(b.dataset.q);
+    qrInto(code, t); code.style.display = t ? "" : "none";
+  });
+  navs.forEach(function(n){ n.classList.toggle("cur", n.dataset.s === "lang:" + lang); });
+  renderMenu(); tick(); weather();
+}
+
+function tick(){ try { tick0(); } catch (e) {
+  var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  $("time").textContent = p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
+  var J = T(["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"]);
+  var M = T(["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"], ["January","February","March","April","May","June","July","August","September","October","November","December"], ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"]);
+  $("date").textContent = J[d.getUTCDay()] + " " + d.getUTCDate() + " " + M[d.getUTCMonth()];
+} }
+function tick0(){
+  var d = new Date(), loc = T("fr-FR", "en-GB", "de-DE");
+  $("time").textContent = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dakar" });
+  $("date").textContent = d.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Dakar" });
+}
+setInterval(tick, 15000);
+
+var wx = null;
+function weather(){
+  function show(){
+    $("weather").textContent = Math.round(wx.current.temperature_2m) + " °C · " + T("vent ", "wind ", "Wind ") + Math.round(wx.current.wind_speed_10m) + " km/h";
+    $("sunset").textContent = T("aujourd'hui à ", "today at ", "heute um ") + wx.daily.sunset[0].slice(11, 16);
+  }
+  if (wx) return show();
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.lat + "&longitude=" + CONFIG.lng + "&current=temperature_2m,wind_speed_10m&daily=sunset&timezone=Africa%2FDakar&forecast_days=1")
+    .then(function(r){ return r.json(); }).then(function(j){ wx = j; show(); }).catch(function(){});
+}
+setInterval(function(){ wx = null; weather(); loadMenu(); }, 15 * 60000);
+
+/* Navigation à la télécommande */
+var navs = [].slice.call(document.querySelectorAll(".nav"));
+var idx = 0;
+/* Photos : plusieurs par section (séparées par |), fondu enchaîné toutes les 7 s */
+var PH = { list: [], i: 0, layer: 0, timer: null };
+/* Vignettes intégrées à la page : une version floue s'affiche tout de suite, même sans connexion */
+var LQ = {"../img/tv/lite/accueil.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDs7meKCFppSqqozk1xl54lj3nYrO2cAE8AVD4p1priUwQnES9vWuaiR3Zmxlu1EpK+hUIdzefXbl2JDLEpHCgVDLqlw+5ZpHUkEgMep4wAKrW9mxXEjcEYOOv51opbwoiED5x1J5JrBzR1RpvsU7eO5MpZ179WPb27/wAqsxWwjUgncSScn3q55Eix+YY2CdMkU3BrOVRs2jTSMeazaNGMnLk9ffNWotNMG4SSMSpwSsRx+dWL8D7dawKD95Byc5yad9p+0XLjJCqxA96vpdnPdc9kRX88Ok2kU8qPceaflGdgHGeetR2WtXFxb3L2sEUboqlAibjywHU5o8aDbYaeOnP/ALKKpeEZQkl6W5zGijJwMlwK0jBWuZTnJu1zo7b7adFuZL1mmk85do3ZwMVQa6ZTyiD6tWnYXEd/pmpJH8ghlT7v9KqmzU9XesqllI3o87joZ9o7Sapas6lv3iZOMZANX9PksHy66dKjbs83BP8ASqFif9OjJJbYrtk+yk/0qXRX+Rkx0PU96eqRlTV5aiePSPJsQF2gkkDOcfKKxvC1xDbDUZZ4PtCJCrGMttyd69xWv8QDg6eucfe/kKwNEwlvqm4ZDW+Fz3O9a36GL3O70XU7fUtO1FbexW08sIzbXLb8k0zFZvgncYNX3DGYlP5E1p5rnqrVHbhn7rKEiSaZK0kRRpBkozDPbBBHQ9adaaveyEiWGwP0g/wxRRWifumCiuew3W9Ol1xYZWeONogeADg5/wD1Vi6fY+VdS2xYfcIyBkdRRRVQbe4qsVF6HV+H7BrfTrm43IVeNkwBg8Go80UVFXc3w2zP/9k=", "../img/tv/lite/ananas.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDK8NKk+pxQudo5OfX2p3iTSTYXJkBBif7pHH51a0Ozisp3Ny0LTYG09Qn/ANetKQyvcSLJIJ1HzeUyDCj/AAxXO3LnbRqoo4qFGllVE+8TXV6dMthbpbwP5wk4OPvZPpTri0tIp1kigjSN16p1J7057SMXETIvlxuNykNg5H16USfM7MeqKGq6UptJLmNQrxnDfMTn1zWCltNIu5IZGX1Ck12UdzFCZUM8krZCtDIOevateK6h2fKQgH8JXGKcXy6Ba5mxm2uIsvt81AFZiME/hU9rFa21ww2tJNzmVuR9KqqLRleWJWSTbt3jO088Y7Uk8ZijSKecKznPmJxvI7n0P6GlFNO6DoX5pAyLJ5iLGG+n/wCus++jhniaNphARlVYcFfwqeOGCWNEllSVQOQc5z9aRo7WAFIdpuCuPMI6e9X7z3FoY8jveQpaQS7EXh5nHL9vxq9Ho4C/v5ZTJ3/e4/SstUubOZFivAd5JHyZA+pq2m9wTNLKjA4/1oGffFQm+iHZMvWzTMVa42mBvkK9l9cCp7u42w/ZxbKxlGMjkY6cmubu9cgWJ0tzMwdt5DsBg/hzVLTdSl/tJZrt3aJgUIzwAah3krpArLQ1ZLeOydU+2N0Ofr/T2rQgtre4tUlV5IJMffflW96l3WspBlRJFbG2VQSPbmrENkgmd/OLKwGISCFHv9av2l1qw5dTF1XZbNFb3R2Og3Iyj5WB6ipodXsUiVfLzjuM1Jr1hbtaRxKrmffu3OeenP8ASsH+x5D3b86FHmWjC9g0yx0/Um/0YTwt/ckww/Pj+VaF1ov2W3dyykKO1FFashB4Q8s306yqXAwEGeF5ra8TqsFizplZgQA6nB60UVyTS5yruxn2KfZbVb29dpBjkKNxP4nFMfxMgYiGwi2dt5JP6UUV3qKS2MnJn//Z", "../img/tv/lite/bar.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDs0mVxwx+lBvfsqF9pYDqByTXPrqK22nJO25icLjvmiG7ml095Af3uCy7+a51I05TYubkOvmM2VxnPTH4VXEoddyHIrnX1K8kj2SeWm7gj0/zihLu7jeOCKRBuJPK81YhupX9zHfIxUoFYqvOc++K2LbVdkCiVZGfuQo/xrPuIr6cBS6sCecoOKfFp9wqYLxEk55Wm9UK2pTii8jWDZy3O+PHmbzx0Hf3qoJpVjeI3GQnDfMM4z6inSWysWxvJOcEhuPamJbOoPyK2T/dIx+lRZFlSVyCE80HALA7un/1+a2dMshLHBcq5bjIOfzrONrciVSBGUGMjYc/yrWiuZI7URphflPG1hg9sHFV0FY2QPlxxmlyB1rBsrq9iwJnR13EnO4nGfp6VkXlvqM13LIlwQrMSBuI4/KgNTbuLgQ3B2RqgKHAYH7wqjGmqqxY+XMAQGVc5Ga14dV0ooEDpIvTpmr3lLNu8plVCMqB2qxXMi6u3W1jkmCwydG3jaKbb3Mi2Vzc3EUbW6ruR43yW9QK3Jzbx24N35chUY+cZyfxrEXWbMzlCqxITjZkAD+lCC9hLm4CPGIULBkDfMeeai+1yf88v1rL1G9hM7zWys8MZ2iTzeD9BV2C5SWBHYrGWGcbs596dhHH2soinQunmR7uUJIzXa2uoNaxL5MaL29Tj60UURNKqSZHe6zJKhSWKJweoK9a5jUJo2kVI7eKLjcSg60UU2TBJtXKmaljneNcKeM0UVJ0VNj//2Q==", "../img/tv/lite/coucher.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDSK03bVjbTdtZXLsQhKeqVIFp6rSuOxCAkqEBlIOV69/SsxdS+wZt5YXcKfkK8/L/nNZd/PPb+IQIJQNz7sH7qnBGT+FbNpp63Vslxcp5ksvzseeM9utXsTua+3PIpNtRWzyTbFVtqRqA7dSzeg+nerLSRLv3Oo8sZfJ+6PesGzVIYFpwWpVUMARyCMg1BLcrHeQ2qgNJJkkZ+6oHX/PrU8w7HMazo0smqRPGoEcsgQnPJJ5P6Cuqhj8qJUznaMZrlfFL3iXUU0MsggDZTB6MO4rXsNZtntwpaSUphS4X73AP9a0bbSIVrl50kgsQLKNS/GA549ya5rXr0vHHcR4V3BtrhPTv/APXBrr0wAAOgrC8RWdoka3DRkvLIiMoOA3PU1jCa5tTWUdB0KvqUbvDJMrkDyir4WIAccep6496x5r66n1i1YLsuQTBIR0B7kfhXY6fZx2duI0ye7E9SawrhbmLxfGY7eN1MZY7ByR6nPelGom2KUdEXPEdkH0OQIBmFQ34CuCE01uzojso3ZxXql3F59pNHjl42X8xXnljHqE0TtFGrDdglsZzgVVGpdO5NSOuh3SNUWpBXsJAwzyh/8eFFFc3VHS9jSQAcDoOKzZLtBrcA2EnY0efcsvNFFZw1bJkXr+4FrZzTc/IueBmvI5bmXzXbzGUsxYhTgZNFFdWF2ZjV6H//2Q==", "../img/tv/lite/diner-terrasse.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC75AyMVA6FL2HgfMrL/I1qLcIVJVFx2IFV7yVd1vJsCmOUZwOxBH9a8mM5X1R6TtYh2sedo/Ko5kbyJDjop/lUkmp+XdqhQCM+owV+tOudRieCVVkj5UjGR6VS57rQG1bcrQRMbeL3Qfyqb7O3cU2G+SK1i/eqMIBgH2qUXysM+cn5irfPclOJyq3jgEKxA9AaDduTgliO/NS/2c0iR7FIYjJPqKpzIPPPlqwQY4xk+9d/s+pyXJ1uJJC3zHKjuakQxuoxJg4JII7+lUwhAcnOD29aam9j8oxg9OlS1bYVzVMMjxjDLhV9KrsVzx0qQXQMAKqxk6MAKrLDtHzvtbuDziqSC90Nt7ma2hlEUrfORyCcf/rrR0/TzBcSxuRIwQNuAOCD/Wk1bXjbyiGzgjiXGWJUZP8AhUel+ILsmUSlXRRuGV6c1vpsD5mm0jSu7HfbAiMg+iryKy5baWIFmRdncgjNVdU1q8ubgjzSiDoqcCrNk093pMnmSF2V8qWPOB2zUSUZCUWrORJHps8u10eJVxwcnJHuKkOlbeHvAh9AnFIVvosBHUqOxFV5pLlnyJSOOikYotFdCLN7GLdyGWZmYkckdO1Lbn91KFJy2Bk/WiipOiWkRTASNxC8D1NdBpo26bgYBGTx0zmiiqhuZTbaRaaUMnT7y1iNIUYq2SRRRUVHoEND/9k=", "../img/tv/lite/entree-soir.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDH8QILfVS0TAx3ADcdOe9bX261ubcESXMLINokDEAkdgAf6VU1DS47aO3glmZofNxEMZZM9R9PStCw0jyyHuSHKjCKvRf8+tHMLlMq/vjeWD2txkzKN0bHguP8aZ4fRr5Ps7cQRtub/a7AVoeIra2itvOW2/ednReh9TUvhuSJ9PzHD5bfxHsx70XHYoeIIZoGjktxtWM9R2rnjL3Zhk5PI9672/WJrObzvuBTmuHj+y4bKM3P5U7iaO01uwFx9ll8w+ZHMoUDgcmtQxnaDgDjkelVtQljksYJ4mVo/PjO4em4Cr+wt2rkc7I3UbmdewiezmiboymqukWkVvp1uyou8pktjnnmta4hYQSEA/dP8qr2EROm2xxwYl/lS9roPk1EIBBBGQeCK8/u99vdzRRQuEVyADGGr0NlxkngCuSXxVDZzXEa23nBpmYMXC9/TFawlczmrGjFdWkOmX9ks7M0bbo3kb72Du4HrkVvLrOnMAftcYyM8mvOGjkaZm3Z7gA1C7y+Y6pzjnGO1RKkp7MFUselX2t2FtEUeff5ikAx/NjjvWRpPiGGK1EF47gIoClVyMAVxcMm9gX5Ukd6uLJD8wkRsrgZBPPNCoJKxSqXdzsX8Q6UQQZJCD6xnms/SbjTI7M+ZEgkd2Zsx56nj9MVyhfePuniTbzV6K6Hlr3AGBVKmoqyLTUmZhkYHOeT1q/Z2wvFKsxVmHOO9FFUtGc0SeXRvIRX8wEDHGKuWzXKxiNWiwo7qaKKtOxrZNXZDqEM03lmVo/kzjaCKigs0EQB25HGcdf1ooo3DZaH/9k=", "../img/tv/lite/entree.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCj5DYWQodueDjioxpwu7jLN5a5LFsZxWlbTOCAhIUDO09OtXyu61SZI0WRiQQOlc1mlc7edSlytHKJavbyk5DKuQpU9a0dOuWssPHwTwQRxU+oMYGUkxrgY54FVXdJAxgCqgIByCR+dJVG1qjF6XTOhj1aSaOSOchuBgFN35DvWdEZnUlYIx8xyFtg38zUaM/2cEMhJ4BBx9apeVNMS4uIwCe8/wD9ainUlszCxpRReS4Bwcg/zrTiGdOGe0hqFDtIOxCc8EjOKsSTO8W1sY64AAqudctjtVFqd1sYmoOE84yBCHwqcjPFZUd2ZV2+SccjKnGKXU4pZNQYxbc7sAN0NaemRSQpKrv+8XBOOlNJPQxqS95kdv8Au7BHt94Ct+83ep+nb2qBoI5GLZVeegBqK0nFqZYyBgnDq3IPP6VGLxYvljKlR046VFm5XRmdLI6xgbmC54GT1qtqNz5MCESBGJwM1Dra77Bmx8yEMDWS99vtfKlG6UnPTOKajdXOyrO14l3cskcjyxZ+b+H1/wAKl0aRG81UDEFem7POazIEW6IQl/LTl8dvr+dbGnxWdvOyWbMSycgHPNVHRnIotmHdQ3DXcqiAhdx6kDNWrXSDLArvLHE3OVJya6CDRxeTszuwcAFlzjFaK+HbUD5mkJ/3qHfoVywMaURyAI4Y54qGXTRvtnt1jjy7BzjnHQYooqepo22StoLSxzR2zRxrIrA5J5J9ataD4cuLNpTNNHyPlMROR+gooq4v3SJ7nURRCNF/ibaAWPJNP20UUEn/2Q==", "../img/tv/lite/palmiers.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDovNVmZVIyvXFJnFRxQeRbEE7nA3Mx/iNVINTgublIYXDAxlyfQjHB/OtdCC6XzSqRis7UtQTThG8sbmJjjcoqaC/t5YElEgVZM7d3BIHekmMnc4qEnmoRfwvdC3UgybipAPTjOfpUxeMHl0/76FWmS0N1L+0QC1i0WFGdjdWNczC08WvtPHCyxy8tGR0z1X9K71oQp4bP0FZcdq/9uTSMwKNCuBj7vJ/wrk9obchh63a3CWr7gptpOWA6RnsQPSrGnaWx0secQLiRMBhztHYCtTWbNbnTLhGwSELA+hFLY2v2WyiiDFgqjr9KPaIfIchpIXS9TnkvW2rAuMkdTnjFYWoTNNeyyx/cdiwrodcitLfVpRdLPJFMoZghwV+mRg1z86w+YRB5/lD7vmYBxV3uZtWPWbm4VLaR7XbPME3rGp5YVHauJ7tZdpUS26tg9R8x/wAa4i0v5bcNKsbl/LKBgfuVTTVb63QESugUFVAOMAnkVzOm2rJm3Okz0u9iDWFzgHIib+RpkXlzW0ckR3qVHIrzt9dvrkCGe4l2g9Cab9vkjjAS4lUE42hiO/1qFQlbcpVE2dDqttqd9qdzbWrRQQeUod3GSw5wP51xeoPd2t7Jby3Du0R25Dk8VoLeSPFJmaTzG4LbjnFUJbSR3Lffz3Y810RTWjJlHmV0aN67W0PlxMw3jJyetZsDlmwxJTuKKKDJ7muNJiZA6MwY/NzzVxYp0jCmfgDH3BRRV3KKsWmquQxDA+1WPsEUfyln/A0UU0rjcmtj/9k=", "../img/tv/lite/patio-salon.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCl4UW7TTY5Vt3li5IOGwMH2roD4nkVijRrv9PLYVy/h/U5IdMhh3yqgB6HA5JrRMkcq71DABsZY88dqwdWzaQKz6G7Ff3Qk8yO0Blfc6gqRnOM9/YVyOox2sl6pmRlndiZADgk+mD05rTjZycq823rz0qG6igS4+0zblkVTknDH64NRKbloynB9huiaRctMrzxOBG4ZIiV+YA8556Vz/jaQy+JJyYhFhEXYOgwoFbtlaXN5dR3CmaKOZCEkkPYc9R0/wDrVzXieFINakSMuw2qcuckkjrmtab6BZJFzSI5ZILcRD5+3510i2V80W7ySoQbiWGB71leFJXQWzKUJTJVT1PPSuov9QvVkjS4AijkBQKCPTrUSgm7koobmk2l54o153AHkCtPTItOkW4WFQ6unz55JHfn3rly25igP3gQePatfwqj7bnyyu4ALhunSklY0sT2HijT7m4FpHC0ECofnfAAx2wK4XxbNFPr8zwHMe1QDjHQCr/hq2iuteFvLu8tg44ODxVDxbax2evzQxZ2Kq4yfatopL1FNNPyN7w1GZdNtQo2bGZi7MADyPxroLy0mn8pjIN8bZyT09a5nwtulWM4HlxJjHqSa6W8umt7bzAu9s7QCeM0yepRnGl2Umy4kiWQY4ZmY8+wqZbxNL8uayt/tS3GeIhxxx1/Gs2DzrhGub7SRJPJycMOB2GCabeXRTS7KS3zax+YynBPykk8fmKhWb0NpQ5UnJkWkq9rdSP9mMd0Hby3PBI6HrXP+JjMdZlNwSZNq5yc9q2zK8pPnyMxxwzck+3tXOawzNqDlmLHA5J9qpRadzOUk9jqvCg26Wr/AN5j+lXNeJk0p1HZlPP1ooqiTntM1J7TVLokM6kFVQsSFOa2tZXHh9sgN5hVmz2JOciiikkr3Lcm4pHP2i3VwFhWYKo4BPWs/VrVrO/eF23MACTnPUUUVRmf/9k=", "../img/tv/lite/patio.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCe01WdJmaJAcLvDMRzjiqclw1yxWSJduS23GAST1NOiSXTVKSwq8b9HUZ20yW5Zv3axqy84ZByK4W2tAsWrcXhZY7eJVZk+UR4G4fn1pY4mSI+bE/mP1Bzn271VeR22GOERuByQxwanEoQK74bHOQen4UNpjsi1u1ASHyoXVsDD7cYHvUamXHz2bzNnl/m5/Konu49m4tJk9t3Wq6mR1zEsrL6hiR+lXBoFFG5Obaww886xiRztMjcZ9OajfSIZ5WubaYRF1BAUjafX+lZ3jtQ2lwcZ/ff0NZckgaysUOdwtYxjB4q7aFpampLF5GBM5ViPvb+CKiaBFmUsTg8gq3asu5BAVSMHJzioop5uYzNNtU4G2QjH4VnyDlHS5orHFd3ZtYx8wBkyeQwHWte0Q/Z0CybQOyHgVi+GQRrg3jG6KUev8JrbsyFiYEHhjWigkiI6GvPtIJYA455HSuZ1W3kluxIANmMEg+lbVzcvMpWLKKe/wDEf8KyLgtHC6xhxg7s+p9P1quWw+axWg0O+uEeSKNygOAT0Pvn0pi6O5vbeFpSDIG3YOQpFakNtNI5mR9sbgjbV1YWUAd/yq+VC5rrUjtdJnh1WOYJviwwLAgbcqR+PWnRZEa8mnOZAu0EjPvWTPqi2MnkOknHIO3PFDQXOmXSyOk3/jn/ANes2/00T3JiaTlSAOOOQaKKTYmjQWwNnaxgPuUcc9abs4FFFWgGNGMVCYlJ5AP4UUUwP//Z", "../img/tv/lite/piscine-jour.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDS064+1wNJ2Lng9hVHVLCC3cXhJGGGVHejw1c+ZE0CxHCkkvnv6Ul1qMiyz29zETFjoUwSvfFdDknHUxSaY5/EIG7YBx03Cr+mXm/TxI5LMWPA5JPXiuYutPnmhjuIVZ0IwcL0xxXReG7Zk09ZHOd/3eegqYybeo2lY04naRctGyH0NPp+MCsW+gne5LIkpB9FxWjlYlK5yVhfS20zPbHc3Yk9PrVzUfEcs1wPLgTbGuCDz1HNUmsrTzAYyEVfvEtnmpY9Kt5JG+zM3IHJYEE1y8zRvypl6y8SRQ2jW1zAxV/7hxgVLa+IILWxS3UyqVJwygdM1VttJWGN5L2ISn+HZIMipYtLt2DSywSBSflGCCOeOT7Uc7DkLcPiUwIwkWaQEZVnwKb/AMJPISSCmCcgYJx7VUOnRefvLOY2zxjGPSon0+YSN5VrKYyflz6Ue0Y+RFhZ8/IRgehSp4tzsFCBj2G2tcQqWywH5VMqgcCupxi+h5MZ1F1KENnuJMyH2AGP5U9oI9vys6nOPvH+tXt2OBTlbip5Imqqz7lAW6heJpD9GBpRE2OJ5f8AvmrxVG+8qn8KRUijGAgGeeKyqRjFXOilOc3YYpBXPOKKKK0i20c84pSshMDIJHNOXpRRVE2HinjaeooorCv0OrC7s//Z", "../img/tv/lite/piscine-soir.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDlvt9xYawt5gRlWxJFz93uPce9elJGJI1dRwwDD8a4mPwney3iLNC/2bPILDge3pWnH4gmt7GIJGyrbjyHLpkF14+Y5G0fnSv2HY6JoKiaD2qjoXiWLV7x7R4TDMASBnIOOtbzRilzWHYymi9qaYvatJovaozFzVKRNjAj8VtBcXXnp58SIJIzGpU4zjkHoawZdYNyuomANFDdP5mx24YkYIx+XNZP9pzrImwJGylvuDlgT0J7itXQdX06yuS11al0O7cCAep4H6VPLYd7lfQbLUf7ZjawYRTnOCedq9zg9RzXqZBWMbsswHOO5rjr3xNps2q215DFLCYoypKquRkcfWnf8JpHHGVNvPKwPUkAkVnLmb0RUbIm1TVr176G1t43ijeULJI6YABPrXSbcd686v8AxdeXcjKIY1gIA8twTkg5DfWmN4m1K4YyC6WHP8AJA/lV8shXRnSafGjAiZenOCD/ACpYrZHl27HIPSraLapnbj9anguYoG3JsLepBNa8rMuePcqXNkIpEAycgZwpPFI1msb5JY7hzWwEvdT2uEZo0wq9gOas/wBhXw626g+7iklbdj5k9jm2s1YEAHORg9MUfYAmAuT65rZnt5LVtk8W1vzFOW2lZQywEg8jiq5RKaRQt4jMx+bAFXE09SQC5zgmiitpM5YJNGra3Hl2qQRoAqkHr1+atl5mPJJNFFYNK50xbsZl/Alx94DPvTrI7LZUPO3iiir6Gb3P/9k=", "../img/tv/lite/resto-baies.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC8YCc5lwo6A96itZvKuLhSQdyrn9RU8siBxLuLynk7lyDVIDZdebIp2SISNp6kH/69R6FamhJq1zEvliQbRx05FB1MzeUXVd8fQ9z6/pVO6uNgKGLcDyc0y1gV/wB4/wC7HUDPWjUmyLem6rFFpdvFgl1Tac9sGrNjqyxWyo6OxB7CsWzhBsldNvmh2XBHX5jVpfO2jiMeuTVczFyjrTUNNlZRPNsHQkg9Kka70cajEVk3QBWDYB9sdvUVhpp0UK7pHJOOgApUhUjgce4qbJGl2dAupaOJHModwD8o2dRSJrelpKHMMrgdBtGP51h+SPSqktzEu3yysgPUjtTBJtmvDrFvC04FvIUeVnUDAwCc4qU69Gxyti5H+9/9aseRJHty1uhkcj5Qoqaw028+zDzlZWycZI6U0riaEmvIg4jJLyBfmVecfWi1vILj5Y3BdeCp61y/2K9lkY/ZpmYk5+Q9at2mn6rBKJYbaQMPUD+tKxryq251UaF8+grk5Ukgu3hUEtuwB6+ldSIpzIm5HAdenp6is3VNOxIJ8Sg4GCq7uR6/57Ur2FBhZ3V3YWwAOx85KkZ4PT+tXBrN0AOU/LFRfYw5RxLIWcfOrc4+npXN3UrtO4LHCkqMHsKtaCtzPQ7rPFCkKSQOT1oopmRFc3DpCxUkZGOtJb3YZAdmHJwSKKKAIRCRfndgh8kDtTJNBsJG3GNlJ6hGIFFFA02tj//Z", "../img/tv/lite/resto-piscine.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDqm+zSHEsg344K4BHvWRfXDW8gTar5x869MVaTT7iJmaXYytkBhywyeP51bhsnjC4ikJXjBc4xXM2mbcmlznL4geJ9PwQwAAzjr1roJpFQKGI3NjgjPFYOqtjxVYBiATgYAzjk10ZsJ3Kudp+UAHpUtXSY0rOxDK0awygMgGw7cDBNZng5400hw/Xzm7+wrZnsNlvI8kihsHHvx0rJ8GwCbR3Ytj9+w6ewqoppCbVyPw94me/uha3m0IQVjcnJYr6np2NdM91Gp4lQD/fFcfMLEg+YtuCOhOCM/QVk350/ynMHEoGQUJC/lW9kZNN7M1L/AFK1n8Z2bIwVYXCvJn5SRnJrrX1OyHW/t/xkWvIVf59390E1Ys4i0bMxJyaiUUbNWPUZ9T09oHH263ztOAHHPFYnhC7tLbSHS4uooXMzHazAHGBXImIBT9KV4xmhKxBG5VIjJkFSAQR3qG2dG3PIcJgk1NdL9qsyItoIbHPGcVkZe3cpIjKR1FWVFJ7suXCxx/6sHDEc5/H+orRt02QIMds1nWzfaGVdm1CNqkjpn/OK2BB/tGs5SsVboRkEgjA/Oggk9qk+zD1b86qy3FvC5RnYkdcVKlfYXKFy4WQqowFp32RpoBNv2rKNpA9OnpRRWstiFuJHG00MYyAygoT9Oh/MCtG3Bmhjk4G9QcUUVizREepM1rYySg/NwBjtmuULEkk0UVUNjSJ//9k=", "../img/tv/lite/resto-salle.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA2ACwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCvHpz/AGeSUAuEUthfQVSjgknUyCA+UDjd6GtSz1PybSRAxUuhXI7ZFJbala29tJBLOWV8H7h4P5VFOUdedXNn0sRWNiDJywx6HrVnWNOaELsXK4zkVTfUbLbMqu7EoQnUc/lVZdTnSIIJCQOnNYuD5rouUo6pFKZCvY1DIThOP4f6mrUt4shxJGhPqODVaZ4spgkfL/U1ZkWoYZpmZIwCV65YCobiGSJgsgAJ6fMDVqT7GlxsEG1EO19x5J71pWlhpk10hRVmUdVBOCPXFO5UotK7MZ9PuEjMjeXtAzxIuf50lrZy3aFo5YVAOP3kgWuig0yBrmWKSwiFvvBRw2Tj69asppsUFuw+yQGMNwHAzj60rsTVjibqCW3naN3RiO6MCPzqLybiYBlTIHFdiIrKS9dI4bd45JVcAEdAvIHtn0p91bJ9oY2qxxxHkKCAB+FJuwrHP6vADqU5EqRoR5vPQ+oqKG5a3kWaM/MvP1HcVYuo/tIXewHqqr0/x71XaBUhVNhO0EmRe49xUp3O6MZKPvrQ7DTbuGXKBEDbcjAqh4pvGNrFCMAyHLY9BTrXw/cWs9tc2975x43o425UjnFYWsvM+qTpKWxG20ADIAFU2c8Ix5lqU43dJFZCQ6kFfrXYXWpGObaFAwBxtFZWh30GnyRrNFEQ5LNK6ZZOOAP8966iSw07VAl1LAshZQA3IyO1RY2rSu1dHEhq6jw1Z29zaTSSxK7HMZ3cjFFFCN8S/cN8QIoAUYxgD2rDbTrebVrpNzBjyfkGPXrn3oorSOp5jdiO48M2mx5DJMT16gD+VQWEt7HAYopE8uJii7uSBRRVpIHOTVmz/9k="};
+var LOADED = {};
+/* Charge une photo avec nouvel essai (connexion instable), puis version JPG si besoin */
+function loadImg(key, cb, tries){
+  tries = tries || 0;
+  var src = tries >= 3 ? key : key;
+  var img = new Image();
+  img.onload = function(){ LOADED[key] = src; if (!window._kzPerf){ window._kzPerf = 1; try { KZ.track("perf", { premiere_photo_ms: Math.round(performance.now()), essais: tries }); } catch (e) {} } cb && cb(key); };
+  img.onerror = function(){ if (tries < 6) setTimeout(function(){ loadImg(key, cb, tries + 1); }, 3000 + tries * 2000); else { try { KZ.track("error", { photo: key }); } catch (e) {} cb && cb(key, true); } };
+  img.src = src + (tries ? (src.indexOf("?") < 0 ? "?" : "&") + "r=" + tries : "");
+}
+function showLayer(u){
+  var L = $("photo").getElementsByTagName("i"), a = L[PH.layer], b = L[1 - PH.layer];
+  b.style.backgroundImage = "url('" + u + "')"; b.className = "on"; a.className = ""; PH.layer = 1 - PH.layer;
+}
+function photoShow(key){
+  if (LOADED[key]) { showLayer(LOADED[key]); return; }
+  if (LQ[key]) showLayer(LQ[key]);            /* aperçu flou immédiat */
+  loadImg(key, function(k, failed){ if (!failed && PH.list[PH.i] === k) showLayer(LOADED[k]); });
+}
+function setPhoto(id){
+  var s = $(id); if (!s || !s.dataset.photo) return;
+  PH.list = s.dataset.photo.split("|"); PH.i = 0; photoShow(PH.list[0]);
+  clearInterval(PH.timer);
+  if (PH.list.length > 1) PH.timer = setInterval(function(){ PH.i = (PH.i + 1) % PH.list.length; photoShow(PH.list[PH.i]); }, 7000);
+}
+function open(name){
+  if (name.indexOf("lang:") === 0){ lang = name.slice(5); render(); try { KZ.set("lang", lang); KZ.track("lang", { lang: lang }); } catch (e) {} return; }
+  try { if (window.KZ && name !== KZ._sec){ KZ._sec = name; KZ.set("section", name); if (KZ._started) KZ.track("section", { section: name }); } } catch (e) {}
+  navs.forEach(function(n){ n.classList.toggle("on", n.dataset.s === name); });
+  [].forEach.call(document.querySelectorAll("section"), function(s){ s.classList.toggle("on", s.id === name); });
+  setPhoto(name);
+}
+function focusNav(i){ idx = (i + navs.length) % navs.length; navs[idx].focus(); }
+navs.forEach(function(n, i){
+  n.addEventListener("click", function(){ idx = i; open(n.dataset.s); });
+  n.addEventListener("focus", function(){ idx = i; if (n.dataset.s.indexOf("lang:") !== 0) open(n.dataset.s); });
+  /* Navigateurs LG et Samsung : la télécommande devient un curseur. Il suffit de passer dessus. */
+  var hov;
+  n.addEventListener("mouseenter", function(){
+    if (n.dataset.s.indexOf("lang:") === 0) return;
+    hov = setTimeout(function(){ idx = i; open(n.dataset.s); }, 250);
+  });
+  n.addEventListener("mouseleave", function(){ clearTimeout(hov); });
+});
+
+/* Défilement automatique des rubriques quand personne ne touche la télécommande */
+var ORDER = ["home", "resto", "services", "trips", "info"];
+var STEP = 12000, PAUSE = 45000, lastTouch = Date.now(), cur = "home", autoT = 0;
+function touched(){ lastTouch = Date.now(); autoT = 0; $("auto").style.width = "0"; }
+setInterval(function(){
+  var cur = (document.querySelector("section.on") || {}).id || "home";
+  if (Date.now() - lastTouch < PAUSE){ $("auto").style.width = "0"; return; }
+  autoT += 500;
+  $("auto").style.width = (100 * autoT / STEP) + "%";
+  if (autoT >= STEP){
+    autoT = 0;
+    var next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+    open(next);
+    navs.forEach(function(n, j){ if (n.dataset.s === next) idx = j; });
+  }
+}, 500);
+["mousemove", "click", "wheel", "touchstart"].forEach(function(ev){ document.addEventListener(ev, touched, false); });
+document.addEventListener("keydown", function(e){
+  var k = e.key || e.keyCode;
+  if (k === "ArrowRight" || k === 39 || k === "ArrowDown" || k === 40){ focusNav(idx + 1); e.preventDefault(); }
+  else if (k === "ArrowLeft" || k === 37 || k === "ArrowUp" || k === 38){ focusNav(idx - 1); e.preventDefault(); }
+  else if (k === "Enter" || k === 13){ open(navs[idx].dataset.s); e.preventDefault(); }
+  resetIdle(); touched();
+});
+var idle;
+function resetIdle(){ clearTimeout(idle); idle = setTimeout(function(){ focusNav(0); open("home"); }, 180000); }
+
+/* Préchargement des autres photos une par une, après l'affichage de la première (Wi-Fi lent) */
+(function(){
+  var q = [];
+  [].forEach.call(document.querySelectorAll("section"), function(s){ (s.dataset.photo || "").split("|").forEach(function(u){ if (u && q.indexOf(u) < 0) q.push(u); }); });
+  function next(){ var u = q.shift(); if (!u) return; if (LOADED[u]) return next(); loadImg(u, function(){ next(); }); }
+  setTimeout(next, 4000);
+})();
+
+/* Mise à jour automatique : si une nouvelle version de la page est publiée, la TV se recharge d'elle-même (hors navigation en cours) */
+(function(){
+  var cur = null;
+  function check(){
+    fetch("../version.txt?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : null; }).then(function(v){
+      if (!v) return; v = v.trim();
+      if (cur === null) { cur = v; return; }
+      if (v !== cur && document.activeElement === navs[0] && !document.hidden) location.reload();
+      else if (v !== cur) cur = cur;   /* on réessaiera au prochain passage */
+    }).catch(function(){});
+  }
+  check(); setInterval(check, 10 * 60000);
+})();
+try { KZ.init({ client: "dior", app: "tv", device: tvCode || null, room: room || null, src: tvCode ? "appli" : "navigateur", lang: lang, section: "home" }); KZ._started = 1; } catch (e) {}
+render(); loadMenu(); setPhoto("home"); focusNav(0); resetIdle();
+/* Mémoire hors ligne : photos et page gardées sur la TV */
+try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }); } catch (e) {}
+</script>
+</body>
+</html>
