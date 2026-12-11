@@ -16,7 +16,7 @@
       /iPhone|iPad/i.test(u) ? "iPhone" : /Linux/i.test(u) ? "Linux" : /Mac/i.test(u) ? "Mac" : /Windows/i.test(u) ? "Windows" : "autre";
   }
   function post(fn, p){
-    return fetch(URL + fn, { method: "POST", keepalive: true, headers: { "apikey": KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p: p }) })
+    return fetch(URL + fn, { method: "POST", headers: { "apikey": KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p: p }) })
       .then(function(r){ if (!r.ok && r.status >= 500) throw new Error(r.status); });
   }
   function queue(){ try { return JSON.parse(store(QK) || "[]"); } catch (e) { return []; } }
