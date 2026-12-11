@@ -12,7 +12,7 @@
   }
   function platform(){
     var u = navigator.userAgent || "";
-    return /Web0S|webOS/i.test(u) ? "LG webOS" : /Tizen/i.test(u) ? "Samsung Tizen" : /Android/i.test(u) ? (/wv\)/.test(u) || /Version\/\d/.test(u) ? "Android (appli)" : "Android") :
+    return /Web0S|webOS|NetCast|\bLG\b|LGE/i.test(u) ? "LG webOS" : /Panasonic|Viera/i.test(u) ? "Panasonic" : /Tizen/i.test(u) ? "Samsung Tizen" : /Android/i.test(u) ? (/wv\)/.test(u) || /Version\/\d/.test(u) ? "Android (appli)" : "Android") :
       /iPhone|iPad/i.test(u) ? "iPhone" : /Linux/i.test(u) ? "Linux" : /Mac/i.test(u) ? "Mac" : /Windows/i.test(u) ? "Windows" : "autre";
   }
   function post(fn, p){
@@ -29,9 +29,9 @@
   var KZ = window.KZ = {
     init: function(cfg){
       C = cfg; C.device = cfg.device || devId(); C.section = cfg.section || null;
-      KZ.track("open", { plateforme: platform(), ecran: screen.width + "x" + screen.height });
+      KZ.track("open", { plateforme: platform(), ecran: screen.width + "x" + screen.height, ua: (navigator.userAgent || "").slice(0, 200) });
       KZ.ping();
-      setInterval(function(){ if (!document.hidden) KZ.ping(); }, 60000);
+      setInterval(function(){ if (C.app === "tv" || !document.hidden) KZ.ping(); }, 60000);   /* TV : certains navigateurs LG se disent "cachés" alors que l'écran est allumé */
       setInterval(flush, 20000); window.addEventListener("online", flush); flush();
     },
     set: function(k, v){ C[k] = v; },
